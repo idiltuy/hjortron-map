@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hjortron & svamp map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a forager's field map — calm, outdoorsy, practical.
+   IDEA: the folded orienteering/field-guide map you carry into the skog.
+   PICTURE: Sweden's 21 län coloured by real sightings of the chosen species.
+   COLOUR+TYPE: spruce-green band, birch-white paper, cloudberry amber accent; Young Serif + Instrument Sans.
+   LAYOUT: band header with species chips → map + county card → season bars → field notes → exact-spot links. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#0f1a15);--ink:light-dark(#18231d,#e9efe9);--mut:light-dark(#5b675f,#9fb0a6);--band:light-dark(#173a2b,#0a2419);--land:light-dark(#e9ece4,#1d2b24);--edge:light-dark(#fbfaf6,#0f1a15);--card:light-dark(#ffffff,#16241d);--line:light-dark(#dfe3da,#2a3a31);--amber:#f08c12}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+a{color:inherit}button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.small{font-size:13px;color:var(--mut)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:var(--band);color:#eef4ef;padding-bottom:22px}
+.top h1{font-size:clamp(32px,5vw,52px);color:#fff}
+.top p{max-width:62ch;margin:12px 0 20px;color:#cfe0d5}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid #4f7a63;background:transparent;color:#eef4ef;cursor:pointer;display:flex;align-items:center;gap:9px;font-weight:600}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.chip small{font-weight:400;opacity:.75}
+.chip[aria-pressed=true]{background:#eef4ef;color:#11291e;border-color:#eef4ef}
+</style>
+<header class="band top"><div class="wrap">
+<h1>Var växer det? Hjortron &amp; svamp across Sweden</h1>
+<p>Pick what you're hunting. The map shades each county by how often people have reported finding it — over 150,000 real sightings pulled from GBIF, which carries Sweden's Artportalen records.</p>
+<div class="chips" id="chips" role="group" aria-label="Species"></div>
+</div></header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.mapbox{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+#map{width:100%;height:auto;display:block;max-height:78vh}
+#map path{stroke:var(--edge);stroke-width:1.2;cursor:pointer;transition:fill .35s}
+#map path:hover{stroke:var(--ink)}#map path.sel{stroke:var(--ink);stroke-width:2.4}
+#map.zoomed path{stroke-width:.35;vector-effect:non-scaling-stroke}#map.zoomed path.sel{stroke-width:2.5}
+.maphead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:44px;margin-bottom:8px}
+.back{min-height:44px;padding:8px 16px;border-radius:10px;border:0;background:var(--band);color:#fff;font-weight:600;cursor:pointer}
+.zoom{margin-top:14px;min-height:46px;width:100%;border:0;border-radius:10px;background:var(--c);color:#fff;font-weight:700;font-size:16px;cursor:pointer;text-shadow:0 1px 2px #0005}.zoom:disabled{opacity:.55;cursor:wait}
+.county a.slow{font-weight:400;font-size:14px;color:var(--mut)}
+.toggle{display:flex;gap:4px;background:var(--land);border-radius:10px;padding:4px;margin-bottom:10px}
+.toggle button{flex:1;min-height:40px;border:0;border-radius:7px;background:transparent;cursor:pointer;font-size:14px;font-weight:600;color:var(--mut)}
+.toggle button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.legend{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin-top:8px}
+.legend .ramp{flex:1;height:10px;border-radius:5px}
+.side h2{font-size:clamp(28px,3.4vw,40px)}
+.sci{font-style:italic;color:var(--mut);margin:4px 0 16px}
+.county{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:18px}
+.county h3{font-size:24px}
+.big{font:700 clamp(34px,5vw,48px)/1 "Instrument Sans",sans-serif;margin:10px 0 2px}
+.county .row{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut)}
+.county a{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;font-weight:600}
+.rank{list-style:none;padding:0;margin:0}
+.rank li{display:grid;grid-template-columns:1.6em minmax(0,7.5em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.rank button{background:none;border:0;padding:0;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;min-height:30px}
+.rank .bar{height:10px;border-radius:5px;background:var(--c)}
+.rank .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}#map{max-height:none}}
+</style>
+<section class="band"><div class="wrap main">
+<div>
+<div id="mapwrap"></div><div class="toggle" id="toggle" role="group" aria-label="Measure"><button id="m-idx" aria-pressed="true">Hotspot index</button><button id="m-area" aria-pressed="false">Per 1,000 km²</button><button id="m-raw" aria-pressed="false">Total</button></div>
+<div class="maphead"><button id="back" class="back" hidden>← All of Sweden</button><span id="mapT" class="small"></span></div><div class="mapbox"><svg id="map" viewBox="-6 -6 398 846" role="img" aria-label="Map of Swedish counties shaded by sightings"></svg>
+<div class="legend"><span>Few</span><span class="ramp" id="ramp"></span><span>Many</span></div></div>
+<p class="small">Tap a county to zoom into its kommuner. Raw counts follow people as much as plants — busy areas near cities report more of everything. The hotspot index corrects for that by comparing each species to all plant (hjortron) or fungus (mushrooms) records from the same county.</p>
+</div>
+<div class="side">
+<h2 id="spName"></h2><p class="sci" id="spSci"></p>
+<div class="county" id="county"></div>
+<h3 id="rankT" style="font-size:20px;margin-bottom:8px">Best counties</h3>
+<ol class="rank" id="rank"></ol>
+</div>
+</div></section>
+
+<style>
+.fc{background:var(--band);color:#eef4ef}
+.fc h2{font-size:clamp(26px,3.4vw,40px);color:#fff}
+.fc .lead{color:#cfe0d5;max-width:66ch;margin:8px 0 0}
+.fcgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,3vw,40px);margin-top:22px;align-items:start}
+.fcmap{background:#0e2a1e;border-radius:14px;padding:12px}
+#fmap{width:100%;height:auto;display:block;max-height:70vh}
+#fmap path{stroke:#0e2a1e;stroke-width:1.2;cursor:pointer}
+#fmap path.sel{stroke:#fff;stroke-width:2.4}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#ffffff1a;font-size:13px;font-weight:600;color:#fff}
+.badge i{width:8px;height:8px;border-radius:50%;background:#f6c344}
+.ctrl{display:flex;align-items:center;gap:12px;margin:14px 0 6px}
+.ctrl button{min-height:44px;min-width:44px;border-radius:10px;border:0;background:#eef4ef;color:#11291e;font-weight:700;cursor:pointer}
+.ctrl input{flex:1;accent-color:var(--amber);height:44px}
+.fdate{font:700 clamp(22px,3vw,30px)/1 "Instrument Sans",sans-serif;color:#fff}
+.fcard{background:#eef4ef;color:#11291e;border-radius:14px;padding:18px 20px}
+.fcard h3{font-size:24px}
+.fscore{display:flex;align-items:baseline;gap:10px;margin:8px 0 2px}
+.fscore b{font:700 clamp(40px,6vw,56px)/1 "Instrument Sans",sans-serif}
+.fscore span{font-weight:700;font-size:18px}
+.fstats{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:#3d5246;margin-top:6px}
+.chart{position:relative;height:150px;margin-top:12px}
+.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.ftop{list-style:none;padding:0;margin:16px 0 0}
+.ftop li{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) 2.6em;gap:10px;align-items:center;padding:4px 0;font-size:14px;color:#dbe8df}
+.ftop button{background:none;border:0;color:inherit;text-align:left;cursor:pointer;padding:0;min-height:30px;text-decoration:underline;text-decoration-color:#ffffff40;text-underline-offset:3px}
+.ftop .bar{height:10px;border-radius:5px;background:var(--c)}
+.ftop .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:#fff}
+.fnote{font-size:13px;color:#a9c2b3;margin-top:10px}
+@media(max-width:820px){.fcgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band fc" id="forecast"><div class="wrap">
+<span class="badge" id="fbadge"><i></i>Replay of autumn 2026</span>
+<h2 style="margin-top:12px">Growth forecast: where it's fruiting now</h2>
+<p class="lead">Each county gets a 0–100 score from SMHI's weather data. The score is high when rain soaked the ground 3–16 days earlier and the past week's temperatures suit the species. Frost brings it down. Off-season, you can scrub through last autumn to see how it works.</p>
+<div class="fcgrid">
+<div>
+<div class="ctrl"><button id="fplay" aria-label="Play">▶</button><input type="range" id="fslider" aria-label="Date"><span class="fdate" id="fdate"></span></div>
+<div class="fcmap"><svg id="fmap" viewBox="-6 -6 398 846" role="img" aria-label="Forecast map"></svg></div>
+<p class="fnote" id="fmsg"></p>
+</div>
+<div>
+<div class="fcard" id="fcard"></div>
+<h3 style="font-size:20px;margin:20px 0 0;color:#fff" id="ftopT">Best bets on this day</h3>
+<ol class="ftop" id="ftop"></ol>
+</div>
+</div>
+</div></section>
+
+<style>
+.bt h2{font-size:clamp(24px,3vw,34px)}
+.bt .lead{max-width:66ch;margin:8px 0 0}
+.mults{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.mult{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.mult h3{font-size:18px;margin-bottom:6px}
+.mult .chart{height:140px;margin-top:4px}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mut);margin-top:12px}
+.key i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+@media(max-width:820px){.mults{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band bt" id="backtest"><div class="wrap">
+<h2 id="btT">Did it work? Testing against autumn 2026</h2>
+<p class="lead" id="btP"></p>
+<div class="mults" id="mults"></div>
+<div class="key"><span><i style="background:var(--c);opacity:.45"></i>Real sightings per fortnight</span><span><i style="background:var(--ink);height:3px"></i>Model's average score</span></div>
+</div></section>
+<style>
+.season{background:var(--land)}
+.season h2{font-size:clamp(26px,3vw,36px);margin-bottom:6px}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:170px;margin-top:20px}
+.mo{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:12px;color:var(--mut)}
+.mo .b{background:var(--c);border-radius:6px 6px 2px 2px;min-height:2px;transition:height .4s}
+.mo.now span{color:var(--ink);font-weight:700}
+.mo.now .b{outline:2px dashed var(--ink);outline-offset:2px}
+</style>
+<section class="band season"><div class="wrap">
+<h2 id="seasonT"></h2><p id="seasonP" style="max-width:66ch;margin:0"></p>
+<div class="months" id="months"></div>
+<p class="small" id="seasonNote"></p>
+</div></section>
+
+<style>
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.note h3{font-size:20px;margin-bottom:6px}.note p{margin:0}
+.note.warn{border-color:#c2410c;background:light-dark(#fff4ed,#2a1a12)}
+@media(max-width:820px){.notes{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="wrap">
+<h2 style="font-size:clamp(26px,3vw,36px)">On the ground</h2>
+<div class="notes" id="notes"></div>
+</div></section>
+
+<style>
+.spots{background:var(--band);color:#eef4ef}
+.spots h2{font-size:clamp(26px,3vw,36px);color:#fff}
+.spots p{color:#cfe0d5;max-width:66ch}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;background:#eef4ef;color:#11291e;font-weight:600;text-decoration:none}
+.links a.ghost{background:transparent;color:#eef4ef;border:1.5px solid #4f7a63}
+.spots .small{color:#a9c2b3}
+</style>
+<section class="band spots"><div class="wrap">
+<h2>Going further</h2>
+<p>The kommun view above narrows it to an area you can drive to. From there, look at a topo map for the right terrain — open bogs for hjortron, mossy forest for mushrooms. GBIF and Artportalen have every individual dot, but both are slow on a phone.</p>
+<div class="links" id="links"></div>
+<p class="small">Sightings data: GBIF.org occurrence search for Sweden (incl. Artportalen), fetched 5 Dec 2026. County shapes: okfse/sweden-geojson. Season bars use human observations only; cloudberry counts in June are mostly flowers, not berries.</p>
+</div></section>
+<script>
+{
+// Growth model: turns daily rain (mm) and mean temperature (°C) into a 0–100 "fruiting chance" score.
+// Mushrooms fruit ~3–16 days after soaking rain when temperatures suit the species; frost shuts them down.
+const MODEL={
+  // temperature window per species: [too cold, ideal low, ideal high, too warm] for 7-day mean temp
+  win:{kantarell:[7,12,19,24],karljohan:[6,10,17,23],tratt:[0,4,11,16],trumpet:[6,10,17,22]},
+  // relative season curve (Jan..Dec) from all-time Swedish sightings
+  season:{kantarell:[51,6,2,2,8,321,1751,3267,3774,1365,370,111],karljohan:[4,0,0,1,4,52,791,3375,5156,1405,89,3],tratt:[63,6,6,2,4,2,46,793,3019,2134,659,108],trumpet:[2,0,2,1,2,0,22,409,1235,458,60,7]},
+  tri(t,[a,b,c,d]){return t<=a||t>=d?0:t<b?(t-a)/(b-a):t<=c?1:(d-t)/(d-c)},
+  seasonAt(sp,date){ // smooth monthly curve, value 0..1 at a given date
+    const m=MODEL.season[sp],mx=Math.max(...m),dm=date.getMonth(),f=(date.getDate()-1)/30;
+    const a=m[dm]/mx,b=m[(dm+(f<.5?11:1))%12]/mx,w=Math.abs(f-.5);
+    return a*(1-w)+b*w;
+  },
+  // rain, temp: arrays of daily values; i: index of the day to score; date: Date of day i
+  score(sp,rain,temp,i,date){
+    if(sp==="hjortron")return null;
+    let r=0,n=0;for(let k=i-16;k<=i-3;k++)if(k>=0&&rain[k]!=null){r+=rain[k];n++}
+    if(n<7)return null;
+    r*=14/n;
+    const wet=1-Math.exp(-r/28);
+    let t=0,c=0,frost=0;for(let k=Math.max(0,i-6);k<=i;k++)if(temp[k]!=null){t+=temp[k];c++;if(temp[k]<0.5)frost++}
+    if(!c)return null;
+    const tf=MODEL.tri(t/c,MODEL.win[sp]);
+    const fr=sp==="tratt"?Math.pow(.85,frost):Math.pow(.6,frost);
+    const se=MODEL.seasonAt(sp,date);
+    return Math.round(100*wet*tf*fr*(.25+.75*se));
+  },
+  rain14(rain,i){let r=0;for(let k=Math.max(0,i-16);k<=i-3;k++)r+=rain[k]||0;return r},
+  t7(temp,i){let t=0,c=0;for(let k=Math.max(0,i-6);k<=i;k++)if(temp[k]!=null){t+=temp[k];c++}return c?t/c:null},
+  // cloudberry: ripeness from temperature sum above 5°C since 1 June (needs June data)
+  ripe(gdd){return gdd<380?0:gdd<480?(gdd-380)/100:gdd<650?1:gdd<800?(800-gdd)/150:0}
+};
+if(typeof module!=="undefined")module.exports=MODEL;
+
+const GEO={"Gävleborg":{"d":"M194,515L190,510L191,505L190,498L188,495L188,484L189,478L187,474L189,471L186,468L188,463L185,458L186,454L193,449L196,454L198,450L194,449L193,442L193,437L196,428L197,423L189,421L183,421L169,417L161,416L144,411L142,411L137,415L140,422L138,425L130,432L130,441L122,442L118,440L116,443L112,457L117,458L119,462L130,462L132,459L139,471L145,477L147,484L149,488L153,490L159,492L162,499L166,504L166,507L161,517L166,527L170,531L175,539L178,539L183,534L186,535L189,533L189,529L192,523L194,515Z","a":19289},"Jönköping":{"d":"M142,719L141,714L142,706L144,704L145,701L144,698L145,696L139,689L132,689L131,688L127,677L130,671L127,663L122,666L115,665L112,663L111,659L105,672L105,677L100,680L92,681L92,685L91,689L90,698L86,706L82,711L79,713L74,723L73,725L74,730L77,726L82,725L87,728L88,731L90,733L92,730L95,732L97,730L100,729L103,731L105,737L108,738L110,735L109,731L109,723L119,719L121,718L125,723L132,720L133,718L138,718L142,719Z","a":11191},"Kalmar":{"d":"M185,711L182,714L182,718L181,720L180,725L175,738L172,740L166,759L167,778L169,778L171,771L173,758L177,743L178,742L180,737L179,734L181,731L182,726L185,718L184,716L185,711ZM174,673L172,667L167,664L163,665L160,668L156,667L157,673L156,680L153,683L148,680L145,681L139,689L145,696L144,698L145,701L144,704L142,706L141,714L143,723L146,724L149,731L151,735L149,738L142,738L143,743L138,747L139,751L138,758L137,763L144,762L149,770L154,772L157,772L158,767L161,759L162,753L166,751L165,746L166,743L168,735L167,731L170,729L170,725L168,721L169,714L170,710L173,707L174,704L173,699L172,691L175,691L174,686L168,678L172,676L175,679L177,677L174,673Z","a":10970},"Dalarna":{"d":"M112,457L107,456L88,452L80,438L81,432L78,429L76,429L72,427L65,420L51,416L51,418L47,449L54,457L60,459L67,470L65,480L63,483L62,489L64,492L73,503L76,509L78,511L85,525L89,528L94,536L103,538L106,546L111,550L119,551L120,546L123,547L133,551L140,559L142,554L146,554L148,543L150,541L154,541L159,542L160,546L164,547L168,545L171,541L175,539L170,531L166,527L161,517L166,507L166,504L162,499L159,492L153,490L149,488L147,484L145,477L139,471L132,459L130,462L119,462L117,458L112,457Z","a":30067},"Kronoberg":{"d":"M142,719L138,718L133,718L132,720L125,723L121,718L119,719L109,723L109,731L110,735L108,738L105,737L103,731L100,729L97,730L95,732L92,730L90,733L88,738L80,740L79,742L79,750L83,758L83,762L85,767L87,767L98,763L101,760L106,761L114,763L119,768L124,769L127,765L130,764L133,765L136,764L137,760L138,758L139,751L138,747L143,743L142,738L149,738L151,735L149,731L146,724L143,723L142,719Z","a":9330},"Örebro":{"d":"M140,559L133,551L123,547L120,546L119,551L111,550L111,552L109,554L110,556L111,571L112,577L112,582L108,594L107,611L110,621L113,628L118,628L121,633L127,630L132,624L135,621L139,621L142,620L144,614L145,610L147,606L149,605L148,600L145,594L145,587L148,586L145,574L142,574L143,568L140,559Z","a":9723},"Östergötland":{"d":"M177,634L173,631L168,630L163,623L157,616L151,611L147,613L144,614L142,620L139,621L135,621L132,624L127,630L121,633L111,659L112,663L115,665L122,666L127,663L130,671L127,677L131,688L132,689L139,689L145,681L148,680L153,683L156,680L157,673L156,667L160,668L163,665L167,664L172,667L174,673L178,660L175,656L177,652L175,646L179,643L177,638L173,634L166,636L162,632L177,634Z","a":11884},"Södermanland":{"d":"M182,580L179,581L163,585L163,589L155,590L152,597L148,600L149,605L147,606L145,610L147,613L151,611L157,616L163,623L168,630L173,631L177,634L181,634L186,632L188,628L191,628L196,625L201,617L200,614L194,612L191,598L193,593L196,589L190,582L187,580L182,580Z","a":7009},"Västmanland":{"d":"M149,600L152,597L155,590L163,589L163,585L179,581L182,580L180,572L177,565L179,559L185,562L188,559L189,549L191,548L194,540L193,537L189,533L186,535L183,534L178,539L175,539L171,541L168,545L164,547L160,546L159,542L154,541L150,541L148,543L146,554L142,554L140,559L143,568L142,574L145,574L148,586L145,587L145,594L149,600Z","a":7047},"Halland":{"d":"M74,723L69,720L69,715L63,714L59,711L57,714L54,714L53,709L54,706L52,703L51,695L44,698L40,697L41,703L40,708L44,704L45,708L48,723L50,729L52,731L53,737L55,738L59,743L60,747L63,753L67,753L69,759L68,764L70,765L71,770L77,771L81,767L85,767L83,762L83,758L79,750L79,742L80,740L88,738L90,733L88,731L87,728L82,725L77,726L74,730L73,725L74,723Z","a":5747},"Värmland":{"d":"M111,550L106,546L103,538L94,536L89,528L85,525L78,511L76,509L73,503L64,492L62,489L57,489L50,491L49,493L51,498L53,507L56,513L59,521L59,528L56,534L57,540L57,545L55,549L50,554L46,558L41,558L38,560L40,566L39,570L37,572L34,575L33,578L36,590L37,597L41,597L44,600L47,597L49,599L59,605L61,602L64,604L64,609L66,613L68,623L79,627L83,626L81,621L83,614L88,609L105,609L107,611L108,594L112,582L112,577L111,571L110,556L109,554L111,552L111,550Z","a":22175},"Jämtland":{"d":"M112,457L116,443L118,440L122,442L130,441L130,432L138,425L140,422L137,415L132,416L129,414L123,406L123,403L122,397L127,395L132,396L144,393L152,389L164,389L167,385L173,377L182,372L160,349L156,344L153,332L159,330L162,330L169,330L172,328L173,321L176,311L162,297L157,296L155,291L149,286L148,282L145,284L142,280L135,273L134,269L130,267L127,261L124,259L119,252L108,245L89,277L102,286L103,300L103,302L98,311L97,311L77,307L70,308L61,315L51,333L47,336L48,345L42,355L49,372L45,377L47,388L45,397L50,412L51,416L65,420L72,427L76,429L78,429L81,432L80,438L88,452L107,456L112,457Z","a":53612},"Norrbotten":{"d":"M312,248L313,243L311,238L316,235L310,228L322,227L325,224L321,222L329,219L335,214L331,212L334,206L333,202L337,201L340,204L348,204L353,206L355,208L363,203L379,205L384,204L385,202L382,195L381,189L377,182L373,180L371,174L370,166L371,164L377,158L377,147L380,143L378,139L371,129L368,123L370,116L373,115L374,107L364,103L368,97L366,88L366,79L371,76L363,69L361,64L356,64L356,59L354,54L341,47L332,43L326,43L322,38L309,31L298,20L293,18L294,14L285,10L270,11L277,17L278,24L274,32L272,36L267,40L275,43L268,50L266,51L253,47L241,42L229,42L224,38L216,40L215,48L217,60L216,62L210,73L208,74L192,66L189,70L178,77L176,79L172,93L169,99L165,101L161,102L159,107L167,120L167,129L156,139L146,156L139,163L140,171L151,175L169,187L180,192L196,207L205,213L216,217L221,222L227,225L231,226L234,230L246,236L246,239L251,242L257,239L259,237L271,233L303,242L312,248Z","a":104129},"Västernorrland":{"d":"M248,345L245,336L238,326L230,322L226,321L221,313L204,319L180,314L176,311L173,321L172,328L169,330L162,330L159,330L153,332L156,344L160,349L182,372L173,377L167,385L164,389L152,389L144,393L132,396L127,395L122,397L123,403L123,406L129,414L132,416L137,415L142,411L144,411L161,416L169,417L183,421L189,421L197,423L198,417L194,412L193,408L193,402L195,400L199,406L203,402L207,402L209,399L212,396L211,393L211,389L207,377L209,377L209,383L213,381L215,383L219,379L223,382L226,378L226,372L224,371L228,361L233,363L237,359L240,361L244,353L247,351L248,345Z","a":22727},"Västerbotten":{"d":"M312,248L303,242L271,233L259,237L257,239L251,242L246,239L246,236L234,230L231,226L227,225L221,222L216,217L205,213L196,207L180,192L169,187L151,175L140,171L140,176L128,183L114,184L117,201L117,205L114,210L113,224L113,233L109,239L108,245L119,252L124,259L127,261L130,267L134,269L135,273L142,280L145,284L148,282L149,286L155,291L157,296L162,297L176,311L180,314L204,319L221,313L226,321L230,322L238,326L245,336L248,345L252,341L256,341L259,346L261,344L261,341L264,336L270,332L276,333L277,328L279,326L282,323L287,324L293,313L295,303L299,299L303,294L309,290L313,285L310,283L309,279L306,276L303,275L305,270L302,267L301,262L303,255L306,254L309,249L312,248Z","a":58378},"Gotland":{"d":"M233,682L232,677L230,678L228,682L224,684L220,692L216,697L214,701L216,709L214,716L216,718L218,724L217,737L221,733L221,727L223,723L228,719L231,717L230,714L233,710L237,708L237,706L234,705L233,702L234,696L233,694L234,689L238,688L238,685L242,682L239,677L237,678L233,682ZM246,673L242,674L240,678L243,681L246,673Z","a":2967},"Stockholm":{"d":"M200,614L201,611L205,610L204,617L209,617L212,608L222,601L219,596L222,594L229,594L229,590L225,586L225,591L220,589L216,592L212,588L215,585L219,587L231,576L233,570L237,568L240,568L242,566L236,564L237,561L241,562L241,558L237,555L234,548L230,543L227,545L224,549L222,559L216,563L214,567L212,567L205,570L202,569L199,572L200,577L198,585L196,589L193,593L191,598L194,612L200,614Z","a":5893},"Uppsala":{"d":"M227,545L223,540L223,536L223,531L219,531L214,524L210,521L209,516L206,517L201,521L199,513L194,515L192,523L189,529L189,533L193,537L194,540L191,548L189,549L188,559L185,562L179,559L177,565L180,572L182,580L187,580L190,582L196,589L198,585L200,577L199,572L202,569L205,570L212,567L214,567L216,563L222,559L224,549L227,545Z","a":6849},"Blekinge":{"d":"M157,772L154,772L149,770L144,762L137,763L134,764L133,765L130,764L127,765L124,769L119,768L114,763L110,771L111,776L114,778L115,783L114,789L116,791L119,792L120,790L118,783L119,782L125,782L128,783L141,781L143,780L147,783L151,787L153,782L156,777L157,772Z","a":2989},"Västra Götaland":{"d":"M35,668L29,669L29,675L31,676L35,672L35,668ZM36,657L31,658L26,664L29,667L31,665L34,666L37,664L36,657ZM121,633L118,628L113,628L110,621L107,611L105,609L88,609L83,614L81,621L83,626L79,627L68,623L66,613L64,609L64,604L61,602L59,605L49,599L47,597L44,600L41,597L37,597L33,617L29,619L27,618L27,614L24,607L20,607L18,610L17,615L19,618L21,624L19,628L21,633L21,643L20,650L25,651L28,656L30,657L35,652L37,652L39,660L36,668L37,670L34,679L35,685L34,689L38,691L40,697L44,698L51,695L52,703L54,706L53,709L54,714L57,714L59,711L63,714L69,715L69,720L74,723L79,713L82,711L86,706L90,698L91,689L92,685L92,681L100,680L105,677L105,672L111,659L121,633Z","a":29308},"Skåne":{"d":"M114,763L106,761L101,760L98,763L87,767L85,767L81,767L77,771L71,770L70,765L68,764L66,765L62,764L60,767L63,770L66,776L62,779L60,777L56,775L59,785L63,792L65,799L68,802L68,807L71,808L72,812L71,814L68,817L68,821L70,828L78,831L81,831L88,827L95,826L101,829L104,829L109,821L109,818L104,808L104,803L108,795L114,789L115,783L114,778L111,776L110,771L114,763Z","a":11402}};
+const GID={1:"Blekinge",2:"Dalarna",3:"Gävleborg",4:"Gotland",5:"Halland",6:"Jämtland",7:"Jönköping",8:"Kalmar",9:"Kronoberg",10:"Norrbotten",11:"Örebro",12:"Östergötland",13:"Skåne",14:"Södermanland",15:"Stockholm",16:"Uppsala",17:"Värmland",18:"Västerbotten",19:"Västernorrland",20:"Västmanland",21:"Västra Götaland"};
+// counts by GADM gid number 1..21
+const SP=[
+{id:"hjortron",sv:"Hjortron",en:"Cloudberry",sci:"Rubus chamaemorus",key:2998290,c:"#f08c12",
+ n:{10:16692,18:11305,6:10862,21:9194,2:8005,3:6531,19:4555,17:4376,7:3902,12:3622,9:3091,11:3004,13:2916,8:2884,14:2260,15:2212,16:2208,20:2084,5:2038,1:878,4:607},
+ m:[17,14,43,3033,21658,24431,23365,7226,398,34,23,53].map((v,i,a)=>v)&&[53,17,14,43,3033,21658,24431,23365,7226,398,34,23],
+ season:"Berries ripen late July to mid-August",
+ seasonP:"The plant flowers in June (that's the early peak), and the amber berries are ready roughly 6–8 weeks later. Pick them when they turn from hard red to soft golden-orange; further north and higher up runs about a week or two later.",
+ notes:[["Where to look","Open, wet bogs (myrar) and mires, especially across Norrland and the mountain foothills. Look for low plants with wrinkly, kidney-shaped leaves carpeting the sphagnum moss."],["Rules","Allemansrätten lets you pick berries on most land. In parts of Norrbotten and Västerbotten the county board can restrict cloudberry picking on some land — check Länsstyrelsen before a big trip."],["Tips","Bring rubber boots and mosquito protection. Good bogs are often a short walk off forest roads; a warm, wet early summer usually means a good year."]]},
+{id:"kantarell",sv:"Kantarell",en:"Chanterelle",sci:"Cantharellus cibarius",key:5249504,c:"#e0a800",
+ n:{21:4629,13:1308,20:1202,14:1187,15:1124,12:922,16:728,11:643,18:546,9:488,8:449,7:405,17:404,5:361,2:323,19:309,3:264,1:141,6:122,4:107,10:100},
+ m:[51,6,2,2,8,321,1751,3267,3774,1365,370,111],
+ season:"July to October, peaking in August–September",
+ seasonP:"Chanterelles show up a week or two after good summer rain and keep coming into autumn.",
+ notes:[["Where to look","Mossy mixed forest with birch, spruce and pine — often along paths, ditches and slopes where the moss is thin. Where you find one, there are usually more."],["Lookalike","Falsk kantarell (Hygrophoropsis aurantiaca) is more orange with true, thin gills. Real chanterelles have blunt, fork-like ridges running down the stem and smell faintly of apricot."],["Tips","Cut, don't pull, and leave the small ones. Re-visit your spots: chanterelles return in the same places year after year."]]},
+{id:"tratt",sv:"Trattkantarell",en:"Winter chanterelle",sci:"Craterellus tubaeformis",key:2554536,c:"#a0703a",
+ n:{21:2648,14:928,20:889,15:887,13:744,11:450,12:448,16:448,18:335,19:324,8:288,9:250,5:246,4:230,2:206,3:165,17:159,7:156,6:146,1:104,10:64},
+ m:[63,6,6,2,4,2,46,793,3019,2134,659,108],
+ season:"September to November — the late-season one",
+ seasonP:"Trattkantareller arrive as the chanterelles finish and keep going until the ground freezes hard, often in big numbers.",
+ notes:[["Where to look","Damp, mossy spruce forest, often near bogs, streams and wet hollows. They grow in large troops that are easy to miss — brown caps against brown needles."],["Dangerous lookalike","Toppig giftspindling (Cortinarius rubellus) grows in the same forests and can cause fatal kidney damage. It has true gills and a rusty-orange stem; trattkantarell has a hollow yellow stem and blunt grey ridges. If unsure, don't eat it."],["Tips","Once you spot one, crouch and look along the moss — the rest of the group shows up. They dry beautifully."]]},
+{id:"karljohan",sv:"Karljohan",en:"Porcini / cep",sci:"Boletus edulis",key:5954958,c:"#8f4f24",
+ n:{21:3692,13:1627,14:1032,20:1002,15:944,12:625,16:458,9:454,11:452,18:443,8:391,7:345,19:335,5:283,3:280,2:247,17:215,4:166,6:148,1:142,10:134},
+ m:[4,0,0,1,4,52,791,3375,5156,1405,89,3],
+ season:"August to October, best in September",
+ seasonP:"Karljohan comes in flushes after rain followed by a few warm days — miss a week and the slugs get there first.",
+ notes:[["Where to look","Edges of pine, spruce and birch forest, grassy forest roads and clearings. They like a bit of light and good drainage."],["Lookalike","Gallsopp (Tylopilus felleus) looks similar but has a pinkish pore surface and a dark net pattern on the stem, and tastes intensely bitter. Not dangerous, but it ruins a whole pan."],["Tips","Pick firm, young ones and check for maggots by slicing the stem on the spot. Pores should be white to pale yellow, never pink."]]},
+{id:"trumpet",sv:"Svart trumpetsvamp",en:"Black trumpet",sci:"Craterellus cornucopioides",key:2554662,c:"#5b5a73",
+ n:{15:442,13:441,21:369,16:296,14:293,20:194,11:149,9:132,12:118,3:108,8:101,19:85,5:82,1:64,2:62,17:58,18:49,7:34,10:24,4:8,6:5},
+ m:[2,0,2,1,2,0,22,409,1235,458,60,7],
+ season:"August to October, peaking in September",
+ seasonP:"A southern, deciduous-forest mushroom. Scarce in most of the country, so a good patch is a well-kept secret.",
+ notes:[["Where to look","Rich deciduous forest — beech, oak and hazel — on lime-rich soil, mostly in southern and eastern Sweden. Look in the leaf litter on slopes and by mossy stones."],["Lookalike","Few dangerous lookalikes, which makes it a good one to learn. Its black, funnel-shaped trumpet has a smooth to slightly wrinkled underside with no gills."],["Tips","Almost invisible in dark leaf litter: walk slowly with the light behind you. Wonderful dried and ground into sauces."]]}
+];
+SP[0].m=[53,17,14,43,3033,21658,24431,23365,7226,398,34,23];
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const fmt=n=>n.toLocaleString("en-US");
+const byName=Object.fromEntries(Object.entries(GID).map(([g,n])=>[n,+g]));
+const PL={21:4852104,10:3145589,13:2887280,6:2373039,8:2246896,12:2115086,18:1999612,3:1882664,15:1856947,14:1851519,2:1839603,16:1543703,7:1537895,19:1317190,17:1155486,9:1056956,11:1015001,20:935853,5:935143,4:792572,1:650568};
+const FU={21:859464,10:597421,13:473078,6:454386,18:438981,2:404260,16:338763,15:318397,19:287455,17:276102,14:274568,8:260712,12:257645,20:238452,11:197429,3:175136,4:174952,9:149908,5:122793,7:104089,1:88249};
+let st={sp:0,metric:"idx",county:null,zoom:null,kom:null};
+try{const s=JSON.parse(localStorage.getItem("forage")||"{}");if(s.sp>=0&&s.sp<SP.length)st.sp=s.sp;if(["idx","area","raw"].includes(s.metric))st.metric=s.metric;}catch(e){}
+const save=()=>{try{localStorage.setItem("forage",JSON.stringify({sp:st.sp,metric:st.metric}))}catch(e){}};
+
+const map=document.getElementById("map"),back=document.getElementById("back"),mapT=document.getElementById("mapT");
+const SWE=Object.entries(GEO).map(([n,g])=>`<path data-n="${esc(n)}" d="${g.d}"><title>${esc(n)}</title></path>`).join("");
+let KOM=null,komErr=false;
+const chips=document.getElementById("chips");
+chips.innerHTML=SP.map((s,i)=>`<button class="chip" data-i="${i}" style="--c:${s.c}" aria-pressed="false"><i></i>${s.sv} <small>${s.en}</small></button>`).join("");
+
+function rows(){
+  const s=SP[st.sp],B=st.sp===0?PL:FU,sum=o=>Object.values(o).reduce((a,b)=>a+b,0),nat=sum(s.n)/sum(B);
+  return Object.entries(GID).map(([g,name])=>{const n=s.n[g]||0,a=GEO[name].a;return{g:+g,name,n,a,d:n/a*1000,x:n/B[g]/nat}});
+}
+function krows(county){
+  const c=KOM.C[SP[st.sp].id];
+  return Object.entries(KOM.K).filter(([n,k])=>k.l===county).map(([name,k])=>{const n=c[name]||0;return{name,n,a:k.a,d:n/k.a*1000}});
+}
+function val(r){return st.metric==="area"?r.d:st.metric==="idx"?r.x:r.n}
+const show=r=>st.metric==="area"?r.d.toFixed(r.d<10?1:0):st.metric==="idx"?r.x.toFixed(1)+"×":fmt(r.n);
+const unit={idx:"times the Swedish average, adjusted for how many people report there",area:"sightings per 1,000 km²",raw:"sightings on record"};
+const shade=(c,t)=>`color-mix(in oklab, ${c} ${Math.round(8+t*92)}%, var(--land))`;
+const dens=d=>d.toFixed(d<10?1:0);
+
+function renderMap(s,R){
+  if(st.zoom&&KOM){
+    const K=krows(st.zoom),max=Math.max(...K.map(r=>r.d))||1;
+    let b=[1e9,1e9,-1e9,-1e9];
+    const html=K.map(r=>{const k=KOM.K[r.name];b=[Math.min(b[0],k.b[0]),Math.min(b[1],k.b[1]),Math.max(b[2],k.b[2]),Math.max(b[3],k.b[3])];
+      return `<path data-k="${esc(r.name)}" d="${k.d}" style="fill:${shade(s.c,Math.sqrt(r.d/max))}" class="${st.kom===r.name?"sel":""}"><title>${esc(r.name)}: ${fmt(r.n)} sightings</title></path>`}).join("");
+    const p=Math.max(b[2]-b[0],b[3]-b[1])*.04;
+    map.setAttribute("viewBox",`${b[0]-p} ${b[1]-p} ${b[2]-b[0]+2*p} ${b[3]-b[1]+2*p}`);
+    map.classList.add("zoomed");map.innerHTML=html;
+    back.hidden=false;mapT.textContent=`${st.zoom} län · kommuner, sightings per 1,000 km²`;
+  }else{
+    const max=Math.max(...R.map(val));
+    map.setAttribute("viewBox","-6 -6 398 846");map.classList.remove("zoomed");
+    if(!map.querySelector("path[data-n]"))map.innerHTML=SWE;
+    map.querySelectorAll("path").forEach(p=>{const r=R.find(x=>x.name===p.dataset.n);p.style.fill=shade(s.c,Math.sqrt(val(r)/max));p.classList.toggle("sel",st.county===r.name);});
+    back.hidden=true;mapT.textContent="All of Sweden · tap a county to zoom in";
+  }
+}
+function render(){
+  const s=SP[st.sp],R=rows();
+  document.documentElement.style.setProperty("--c",s.c);
+  chips.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.i===st.sp));
+  for(const k of["idx","area","raw"])document.getElementById("m-"+k).setAttribute("aria-pressed",st.metric===k);
+  document.getElementById("toggle").hidden=!!st.zoom;
+  document.getElementById("ramp").style.background=`linear-gradient(90deg,${shade(s.c,0)},${s.c})`;
+  document.getElementById("spName").textContent=`${s.sv} · ${s.en}`;
+  document.getElementById("spSci").textContent=s.sci;
+  const sorted=[...R].sort((a,b)=>val(b)-val(a));
+  if(!st.county)st.county=sorted[0].name;
+  renderMap(s,R);
+  const card=document.getElementById("county"),rank=document.getElementById("rank"),rankT=document.getElementById("rankT");
+  if(st.zoom&&KOM){
+    const K=krows(st.zoom).sort((a,b)=>b.d-a.d),tot=K.reduce((a,r)=>a+r.n,0);
+    const k=K.find(r=>r.name===st.kom)||K[0];st.kom=k.name;
+    const rk=K.indexOf(k)+1;
+    card.innerHTML=`<h3>${esc(k.name)} kommun</h3><div class="big">${dens(k.d)}</div><div class="small">sightings per 1,000 km²</div>
+     <div class="row" style="margin-top:10px"><span>#${rk} of ${K.length} in ${esc(st.zoom)}</span><span>${fmt(k.n)} sightings</span><span>${fmt(k.a)} km²</span></div>
+     <p class="small" style="margin:10px 0 0">${k.n<15?"Very few records here — could be genuinely scarce, or just few people reporting.":Math.round(k.n/Math.max(tot,1)*100)+"% of all "+esc(s.sv.toLowerCase())+" sightings in "+esc(st.zoom)+" are from here."}</p>
+     <a class="slow" href="https://www.gbif.org/occurrence/map?taxon_key=${s.key}&country=SE" target="_blank" rel="noopener">Exact points on GBIF (slow site)</a>`;
+    rankT.textContent=`Top kommuner in ${st.zoom}`;
+    const top=K.slice(0,8),tmax=top[0].d||1;
+    rank.innerHTML=top.map((r,i)=>`<li><span class="small">${i+1}</span><button data-k="${esc(r.name)}">${esc(r.name)}</button><span class="bar" style="width:${Math.max(3,r.d/tmax*100)}%"></span><span class="n">${dens(r.d)}</span></li>`).join("");
+  }else{
+    const c=R.find(x=>x.name===st.county),rk=sorted.findIndex(x=>x.name===c.name)+1;
+    card.innerHTML=`<h3>${esc(c.name)} län</h3>
+     <div class="big">${show(c)}</div>
+     <div class="small">${unit[st.metric]}</div>
+     <div class="row" style="margin-top:10px"><span>#${rk} of 21</span><span>${fmt(c.n)} sightings</span><span>${fmt(c.a)} km²</span></div>
+     <button class="zoom" id="zoomBtn" ${KOM?"":"disabled"}>${KOM?`Zoom into ${esc(c.name)}'s kommuner →`:komErr?"Kommun data didn't load":"Loading kommun data…"}</button>`;
+    rankT.textContent="Best counties";
+    const top=sorted.slice(0,6),tmax=val(top[0]);
+    rank.innerHTML=top.map((r,i)=>`<li><span class="small">${i+1}</span><button data-n="${esc(r.name)}">${esc(r.name)}</button><span class="bar" style="width:${Math.max(3,val(r)/tmax*100)}%"></span><span class="n">${show(r)}</span></li>`).join("");
+  }
+  // season
+  const mm=Math.max(...s.m),now=new Date().getMonth();
+  document.getElementById("seasonT").textContent=s.season;
+  document.getElementById("seasonP").textContent=s.seasonP;
+  document.getElementById("months").innerHTML=s.m.map((v,i)=>`<div class="mo${i===now?" now":""}" title="${MON[i]}: ${fmt(v)} sightings"><div class="b" style="height:${Math.max(1.5,v/mm*100*.82)}%"></div><span>${MON[i]}</span></div>`).join("");
+  const share=s.m[now]/s.m.reduce((a,b)=>a+b,0);
+  document.getElementById("seasonNote").textContent=`Dashed bar = this month (${MON[now]}). `+(share<0.02?`Out of season right now — fewer than 2% of sightings fall in ${MON[now]}.`:`In season: ${Math.round(share*100)}% of all sightings fall in ${MON[now]}.`);
+  document.getElementById("notes").innerHTML=s.notes.map(([h,p])=>`<div class="note${/Dangerous/.test(h)?" warn":""}"><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join("")+
+   (st.sp?`<div class="note warn" style="grid-column:1/-1"><h3>Before you eat anything</h3><p>Only eat a mushroom you can identify with complete certainty. Use a Swedish field guide or ask an experienced picker (local svampkonsulenter run walks every autumn). For suspected poisoning, call Giftinformationscentralen on 010-456 67 00, or 112 in an emergency.</p></div>`:"");
+  document.getElementById("links").innerHTML=`<a href="https://minkarta.lantmateriet.se/" target="_blank" rel="noopener">Lantmäteriet topo map</a><a class="ghost" href="https://www.gbif.org/occurrence/map?taxon_key=${s.key}&country=SE" target="_blank" rel="noopener">GBIF points (slow)</a><a class="ghost" href="https://www.artportalen.se/" target="_blank" rel="noopener">Artportalen</a>`;
+  save();
+  fcRender();
+}
+const zoomTo=n=>{st.county=n;st.zoom=n;st.kom=null;render();document.getElementById("mapwrap").scrollIntoView({behavior:"smooth",block:"start"});};
+chips.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;st.sp=+b.dataset.i;if(!st.zoom)st.county=null;st.kom=null;render();});
+for(const k of["idx","area","raw"])document.getElementById("m-"+k).addEventListener("click",()=>{st.metric=k;render();});
+map.addEventListener("click",e=>{const p=e.target.closest("path");if(!p)return;
+  if(p.dataset.k){st.kom=p.dataset.k;render();return;}
+  if(KOM)zoomTo(p.dataset.n);else{st.county=p.dataset.n;render();}});
+back.addEventListener("click",()=>{st.zoom=null;st.kom=null;map.innerHTML="";render();});
+document.getElementById("county").addEventListener("click",e=>{if(e.target.id==="zoomBtn"&&KOM)zoomTo(st.county);});
+document.getElementById("rank").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.k){st.kom=b.dataset.k;render();}else if(KOM)zoomTo(b.dataset.n);else{st.county=b.dataset.n;render();}});
+// ---- growth forecast ----
+const SIGHT={"kantarell": [{"Västerbotten": 10, "Södermanland": 5, "Värmland": 4, "Västernorrland": 4, "Uppsala": 3, "Västra Götaland": 3, "Jönköping": 3, "Östergötland": 2, "Stockholm": 2, "Gävleborg": 2, "Norrbotten": 1, "Örebro": 1, "Dalarna": 1, "Halland": 1, "Jämtland": 1}, {"Jämtland": 6, "Västra Götaland": 5, "Västerbotten": 3, "Örebro": 2, "Värmland": 2, "Västernorrland": 2, "Norrbotten": 1, "Stockholm": 1, "Västmanland": 1, "Halland": 1, "Jönköping": 1}, {"Västra Götaland": 19, "Stockholm": 7, "Skåne": 6, "Västerbotten": 6, "Halland": 5, "Värmland": 4, "Västmanland": 4, "Jönköping": 4, "Uppsala": 3, "Kronoberg": 3, "Örebro": 2, "Blekinge": 2, "Norrbotten": 1, "Västernorrland": 1, "Gävleborg": 1}, {"Västra Götaland": 16, "Skåne": 14, "Stockholm": 8, "Örebro": 3, "Östergötland": 3, "Värmland": 3, "Västerbotten": 3, "Halland": 3, "Uppsala": 2, "Västernorrland": 2, "Västmanland": 2, "Dalarna": 2, "Kronoberg": 2, "Södermanland": 1, "Gävleborg": 1, "Jönköping": 1, "Kalmar": 1}, {"Skåne": 8, "Västra Götaland": 7, "Halland": 5, "Kronoberg": 5, "Uppsala": 4, "Stockholm": 3, "Västerbotten": 3, "Örebro": 2, "Västernorrland": 2, "Dalarna": 2, "Östergötland": 1, "Värmland": 1, "Gävleborg": 1, "Gotland": 1, "Jämtland": 1, "Jönköping": 1}, {"Västra Götaland": 4, "Örebro": 3, "Södermanland": 3, "Skåne": 2, "Västerbotten": 2, "Östergötland": 1, "Västernorrland": 1, "Gotland": 1, "Halland": 1, "Jönköping": 1, "Kalmar": 1, "Kronoberg": 1}], "tratt": [{"Västerbotten": 1, "Västernorrland": 1, "Gävleborg": 1}, {"Jämtland": 3, "Västernorrland": 1, "Västra Götaland": 1, "Dalarna": 1, "Gävleborg": 1}, {"Västra Götaland": 5, "Norrbotten": 4, "Västernorrland": 4, "Örebro": 3, "Dalarna": 2, "Gävleborg": 2, "Halland": 2, "Skåne": 1, "Södermanland": 1, "Stockholm": 1, "Västerbotten": 1, "Jämtland": 1, "Jönköping": 1}, {"Skåne": 12, "Stockholm": 11, "Västra Götaland": 9, "Jämtland": 7, "Värmland": 6, "Västernorrland": 5, "Örebro": 4, "Uppsala": 4, "Östergötland": 2, "Södermanland": 2, "Dalarna": 2, "Gävleborg": 2, "Halland": 2, "Kronoberg": 2, "Västerbotten": 1, "Jönköping": 1}, {"Västra Götaland": 18, "Uppsala": 9, "Skåne": 8, "Halland": 7, "Stockholm": 6, "Jämtland": 5, "Kronoberg": 5, "Värmland": 3, "Gotland": 3, "Örebro": 2, "Västerbotten": 2, "Västernorrland": 2, "Jönköping": 2, "Södermanland": 1, "Kalmar": 1}, {"Västra Götaland": 22, "Stockholm": 10, "Södermanland": 5, "Uppsala": 5, "Västerbotten": 3, "Västmanland": 3, "Kalmar": 3, "Örebro": 2, "Skåne": 2, "Blekinge": 2, "Halland": 2, "Kronoberg": 2, "Östergötland": 1, "Dalarna": 1, "Jönköping": 1}], "karljohan": [{"Västerbotten": 12, "Norrbotten": 7, "Gävleborg": 2, "Västernorrland": 1, "Västra Götaland": 1}, {"Västerbotten": 13, "Norrbotten": 7, "Jämtland": 6, "Jönköping": 6, "Västernorrland": 4, "Värmland": 2, "Västra Götaland": 2, "Dalarna": 2, "Uppsala": 1, "Gävleborg": 1, "Kronoberg": 1}, {"Västra Götaland": 37, "Skåne": 21, "Kronoberg": 21, "Jönköping": 19, "Blekinge": 11, "Halland": 11, "Södermanland": 8, "Kalmar": 8, "Stockholm": 6, "Uppsala": 5, "Värmland": 5, "Örebro": 2, "Västerbotten": 2, "Gävleborg": 2, "Norrbotten": 1, "Östergötland": 1, "Västernorrland": 1, "Dalarna": 1, "Jämtland": 1}, {"Västra Götaland": 53, "Stockholm": 46, "Skåne": 35, "Halland": 28, "Uppsala": 26, "Jönköping": 18, "Södermanland": 15, "Örebro": 11, "Östergötland": 10, "Kalmar": 9, "Värmland": 5, "Västmanland": 5, "Kronoberg": 4, "Blekinge": 3, "Västerbotten": 1, "Västernorrland": 1, "Gävleborg": 1, "Gotland": 1}, {"Skåne": 13, "Stockholm": 13, "Västra Götaland": 10, "Kalmar": 8, "Halland": 5, "Uppsala": 4, "Södermanland": 2, "Dalarna": 2, "Gotland": 2, "Jönköping": 2, "Västerbotten": 1, "Västernorrland": 1, "Kronoberg": 1}, {"Skåne": 3, "Stockholm": 3, "Västra Götaland": 2, "Uppsala": 1, "Dalarna": 1}]};
+const fmap=document.getElementById("fmap"),fsl=document.getElementById("fslider"),fplay=document.getElementById("fplay");
+fmap.innerHTML=Object.entries(GEO).map(([n,g])=>`<path data-n="${esc(n)}" d="${g.d}"><title>${esc(n)}</title></path>`).join("");
+const fpaths=[...fmap.querySelectorAll("path")];
+let W=null,live=false,fi=0,fcounty="Västra Götaland",timer=null;
+const D0=()=>new Date(W.start+"T12:00:00");
+const dayOf=i=>{const d=D0();d.setDate(d.getDate()+i);return d};
+const fmtD=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+const spId=()=>SP[st.sp].id==="trumpet"?"trumpet":SP[st.sp].id;
+function gdd(c,i){const t=W.temp[c];let g=0;for(let k=0;k<=i;k++){const d=dayOf(k);if(d.getMonth()>=5&&t[k]!=null)g+=Math.max(0,t[k]-5)}return g}
+function fscore(c,i){
+  const id=spId();
+  if(id==="hjortron"){if(!live||D0().getMonth()>5)return null;return Math.round(100*MODEL.ripe(gdd(c,i)))}
+  return MODEL.score(id,W.rain[c],W.temp[c],i,dayOf(i));
+}
+const word=v=>v==null?"—":v>=70?"Excellent":v>=50?"Good":v>=30?"Fair":v>=12?"Poor":"Very unlikely";
+function drawChart(el,c,i){
+  const W2=el.clientWidth,H=el.clientHeight;if(!W2)return;
+  const n=Math.min(30,i+1),a=i-n+1,bw=W2/n,rain=W.rain[c],ms=Math.max(20,...rain.slice(a,i+1).map(x=>x||0));
+  let bars="",pts=[];
+  for(let k=0;k<n;k++){const r=rain[a+k]||0,h=r/ms*(H-30);bars+=`<rect x="${(k*bw+1).toFixed(1)}" y="${(H-18-h).toFixed(1)}" width="${Math.max(1,bw-2).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="#5b8fb9"/>`;
+    const s=fscore(c,a+k);if(s!=null)pts.push(`${(k*bw+bw/2).toFixed(1)},${(H-18-s/100*(H-30)).toFixed(1)}`)}
+  el.innerHTML=`<svg viewBox="0 0 ${W2} ${H}" aria-hidden="true">${bars}${pts.length>1?`<polyline points="${pts.join(" ")}" fill="none" stroke="#11291e" stroke-width="2.5" stroke-linejoin="round"/>`:""}<text x="0" y="${H-3}" font-size="11" fill="#3d5246">${fmtD(dayOf(a))}</text><text x="${W2}" y="${H-3}" font-size="11" fill="#3d5246" text-anchor="end">${fmtD(dayOf(i))}</text><text x="0" y="11" font-size="11" fill="#3d5246">Blue: daily rain · Line: score</text></svg>`;
+}
+function fcRender(){
+  if(!W)return;
+  const s=SP[st.sp],id=spId(),date=dayOf(fi);
+  document.getElementById("fdate").textContent=fmtD(date);
+  const R=Object.keys(GEO).map(c=>({c,v:fscore(c,fi)}));
+  const none=R.every(r=>r.v==null);
+  fpaths.forEach(p=>{const r=R.find(x=>x.c===p.dataset.n);p.style.fill=r.v==null?"#24402f":`color-mix(in oklab, ${s.c} ${Math.round(6+r.v*.94)}%, #1d3a2b)`;p.classList.toggle("sel",p.dataset.n===fcounty)});
+  const msg=document.getElementById("fmsg");
+  msg.textContent=id==="hjortron"&&none?"Cloudberry ripeness is worked out from warmth since 1 June, and SMHI only keeps the last four months online. It switches on when the live season starts in June.":live?"Live: SMHI observations updated daily, June–October.":"Replay using SMHI observations from 27 Jul–31 Oct 2026. Live daily updates start in June.";
+  const r=R.find(x=>x.c===fcounty),rain=W.rain[fcounty];
+  const card=document.getElementById("fcard");
+  card.innerHTML=`<h3>${esc(fcounty)}</h3>
+   <div class="fscore"><b>${r.v==null?"—":r.v}</b><span>${word(r.v)}</span></div>
+   <div class="small" style="color:#3d5246">${esc(s.sv)} fruiting chance, ${fmtD(date)}</div>
+   <div class="fstats">${id==="hjortron"?`<span>Warmth since 1 June: ${Math.round(gdd(fcounty,fi))} degree-days</span>`:`<span>Rain 3–16 days before: <b>${MODEL.rain14(rain,fi).toFixed(0)} mm</b></span><span>Past week: <b>${(MODEL.t7(W.temp[fcounty],fi)??0).toFixed(1)}°C</b></span>`}</div>
+   <div class="chart" id="fchart"></div>`;
+  drawChart(document.getElementById("fchart"),fcounty,fi);
+  const top=R.filter(x=>x.v!=null).sort((a,b)=>b.v-a.v).slice(0,5);
+  document.getElementById("ftop").innerHTML=top.length?top.map(x=>`<li><button data-n="${esc(x.c)}">${esc(x.c)}</button><span class="bar" style="width:${Math.max(3,x.v)}%"></span><span class="n">${x.v}</span></li>`).join(""):`<li style="display:block">No scores for this species and date.</li>`;
+  btRender();
+}
+const REGS={"Götaland":["Blekinge","Gotland","Halland","Jönköping","Kalmar","Kronoberg","Östergötland","Skåne","Västra Götaland"],"Svealand":["Dalarna","Örebro","Södermanland","Stockholm","Uppsala","Värmland","Västmanland"],"Norrland":["Gävleborg","Jämtland","Norrbotten","Västerbotten","Västernorrland"]};
+const FN=[["1 Aug",5,19],["16 Aug",20,35],["1 Sep",36,50],["16 Sep",51,65],["1 Oct",66,80],["16 Oct",81,96]];
+let WR=null;
+function btRender(){
+  const id=SP[st.sp].id,P=document.getElementById("btP"),box=document.getElementById("mults");
+  if(!WR||!SIGHT[id]){P.textContent=id==="hjortron"?"Cloudberries can't be tested on 2026: the ripeness model needs June–July temperatures, which SMHI no longer serves for this year. Pick a mushroom to see its test.":"Too few black trumpet reports in 2026 to test fairly. Pick kantarell, trattkantarell or karljohan to see how the model did.";box.innerHTML="";return}
+  P.textContent="Bars show when people actually reported finds in each region. The line shows the model's average score over the same fortnight, worked out from weather alone. Across all three mushrooms and regions the two rank together with a correlation of 0.76. Using the usual seasonal calendar alone gets 0.56. These are real 2026 counts, which are still being uploaded to GBIF, so they're on the small side.";
+  box.innerHTML=Object.keys(REGS).map(g=>`<div class="mult"><h3>${g}</h3><div class="chart" data-g="${g}"></div></div>`).join("");
+  box.querySelectorAll(".chart").forEach(el=>{
+    const g=el.dataset.g,cs=REGS[g],obs=FN.map((_,f)=>cs.reduce((a,c)=>a+(SIGHT[id][f][c]||0),0));
+    const mod=FN.map(([,a,b])=>{let s=0,n=0;for(const c of cs)for(let i=a;i<=b;i++){const v=MODEL.score(id,WR.rain[c],WR.temp[c],i,(()=>{const d=new Date(WR.start+"T12:00:00");d.setDate(d.getDate()+i);return d})());if(v!=null){s+=v;n++}}return n?s/n:0});
+    const draw=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w)return;const mo=Math.max(1,...obs),mm=Math.max(1,...mod),bw=w/6;
+      const bars=obs.map((o,k)=>{const bh=o/mo*(h-34);return `<rect x="${k*bw+3}" y="${h-20-bh}" width="${bw-6}" height="${bh}" rx="2" fill="${SP[st.sp].c}" opacity=".45"/><text x="${k*bw+bw/2}" y="${h-23-bh}" font-size="11" text-anchor="middle" fill="currentColor">${o}</text>`}).join("");
+      const pts=mod.map((m,k)=>`${k*bw+bw/2},${h-20-m/mm*(h-34)}`).join(" ");
+      el.innerHTML=`<svg viewBox="0 0 ${w} ${h}" style="color:var(--mut)">${bars}<polyline points="${pts}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>${FN.map(([l],k)=>k%(w<300?2:1)?"":`<text x="${k*bw+bw/2}" y="${h-4}" font-size="11" text-anchor="middle" fill="currentColor">${l}</text>`).join("")}</svg>`};
+    draw();new ResizeObserver(draw).observe(el);
+  });
+}
+function setW(w,isLive){
+  W=w;live=isLive;const n=W.rain[Object.keys(W.rain)[0]].length;
+  const lo=isLive?Math.max(16,n-45):5,hi=isLive?(W.today??n-1):n-1;
+  fsl.min=lo;fsl.max=hi;fi=isLive?hi:Math.min(hi,51);fsl.value=fi;
+  document.getElementById("fbadge").lastChild.textContent=isLive?`Live · updated ${fmtD(new Date(W.updated+"T12:00:00"))}`:"Replay of autumn 2026";
+  fcRender();
+}
+fsl.addEventListener("input",()=>{fi=+fsl.value;fcRender()});
+fplay.addEventListener("click",()=>{if(timer){clearInterval(timer);timer=null;fplay.textContent="▶";return}
+  if(fi>=+fsl.max)fi=+fsl.min;fplay.textContent="❚❚";
+  timer=setInterval(()=>{fi++;if(fi>+fsl.max){clearInterval(timer);timer=null;fplay.textContent="▶";fi=+fsl.max}fsl.value=fi;fcRender()},280)});
+fmap.addEventListener("click",e=>{const p=e.target.closest("path");if(!p)return;fcounty=p.dataset.n;fcRender()});
+document.getElementById("ftop").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;fcounty=b.dataset.n;fcRender()});
+new ResizeObserver(()=>{const el=document.getElementById("fchart");if(el&&W)drawChart(el,fcounty,fi)}).observe(document.getElementById("fcard"));
+Promise.all([fetch("wx2026.json").then(r=>r.json()),fetch("wx-live.json").then(r=>r.ok?r.json():null).catch(()=>null)]).then(([rep,lv])=>{
+  WR=rep;
+  const fresh=lv&&lv.updated&&(Date.now()-new Date(lv.updated+"T12:00:00"))<4*864e5;
+  setW(fresh?lv:rep,!!fresh);
+}).catch(()=>{document.getElementById("fmsg").textContent="Weather data didn't load."});
+
+render();
+fetch("kom.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{KOM=j;render();}).catch(()=>{komErr=true;render();});
+}
+</script>
+</body></html>

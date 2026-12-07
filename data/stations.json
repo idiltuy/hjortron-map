@@ -1,0 +1,1899 @@
+{
+ "note": "Ranked SMHI stations per county. First is primary; the rest fill gaps in order.",
+ "counties": {
+  "Västernorrland": {
+   "centroid": [
+    17.276,
+    63.105
+   ],
+   "rain": [
+    {
+     "id": 137100,
+     "name": "Sollefteå",
+     "ll": [
+      17.2282,
+      63.1745
+     ],
+     "km": 8,
+     "inCounty": true
+    },
+    {
+     "id": 137090,
+     "name": "Multrå D",
+     "ll": [
+      17.4195,
+      63.1681
+     ],
+     "km": 10,
+     "inCounty": true
+    },
+    {
+     "id": 127570,
+     "name": "Åkroken D",
+     "ll": [
+      17.238,
+      62.9371
+     ],
+     "km": 19,
+     "inCounty": true
+    },
+    {
+     "id": 137200,
+     "name": "Resele",
+     "ll": [
+      17.0625,
+      63.3267
+     ],
+     "km": 27,
+     "inCounty": true
+    }
+   ],
+   "temp": [
+    {
+     "id": 138070,
+     "name": "Västmarkum A",
+     "ll": [
+      18.2518,
+      63.1243
+     ],
+     "km": 49,
+     "inCounty": true
+    },
+    {
+     "id": 127380,
+     "name": "Härnösand",
+     "ll": [
+      17.9214,
+      62.6364
+     ],
+     "km": 62,
+     "inCounty": true
+    },
+    {
+     "id": 127310,
+     "name": "Sundsvall-Timrå Flygplats",
+     "ll": [
+      17.441,
+      62.5246
+     ],
+     "km": 65,
+     "inCounty": true
+    },
+    {
+     "id": 136410,
+     "name": "Junsele A",
+     "ll": [
+      16.95,
+      63.6839
+     ],
+     "km": 66,
+     "inCounty": true
+    }
+   ]
+  },
+  "Västerbotten": {
+   "centroid": [
+    17.796,
+    64.866
+   ],
+   "rain": [
+    {
+     "id": 147560,
+     "name": "Gunnarn A",
+     "ll": [
+      17.6993,
+      65.0094
+     ],
+     "km": 17,
+     "inCounty": true
+    },
+    {
+     "id": 147460,
+     "name": "Ulvoberg",
+     "ll": [
+      17.2118,
+      64.7619
+     ],
+     "km": 30,
+     "inCounty": true
+    },
+    {
+     "id": 157750,
+     "name": "Sadiliden",
+     "ll": [
+      17.8145,
+      65.1698
+     ],
+     "km": 34,
+     "inCounty": true
+    },
+    {
+     "id": 158740,
+     "name": "Malå-Brännan A",
+     "ll": [
+      18.5935,
+      65.1512
+     ],
+     "km": 49,
+     "inCounty": true
+    }
+   ],
+   "temp": [
+    {
+     "id": 147560,
+     "name": "Gunnarn A",
+     "ll": [
+      17.6993,
+      65.0094
+     ],
+     "km": 17,
+     "inCounty": true
+    },
+    {
+     "id": 158740,
+     "name": "Malå-Brännan A",
+     "ll": [
+      18.5935,
+      65.1512
+     ],
+     "km": 49,
+     "inCounty": true
+    },
+    {
+     "id": 146350,
+     "name": "Vilhelmina A",
+     "ll": [
+      16.8386,
+      64.5798
+     ],
+     "km": 55,
+     "inCounty": true
+    },
+    {
+     "id": 148330,
+     "name": "Lycksele A",
+     "ll": [
+      18.713,
+      64.5481
+     ],
+     "km": 56,
+     "inCounty": true
+    }
+   ]
+  },
+  "Jämtland": {
+   "centroid": [
+    14.313,
+    63.246
+   ],
+   "rain": [
+    {
+     "id": 134090,
+     "name": "Norderön",
+     "ll": [
+      14.3661,
+      63.1611
+     ],
+     "km": 10,
+     "inCounty": true
+    },
+    {
+     "id": 134070,
+     "name": "Marby D",
+     "ll": [
+      14.2926,
+      63.1205
+     ],
+     "km": 14,
+     "inCounty": true
+    },
+    {
+     "id": 133050,
+     "name": "Höglekardalen",
+     "ll": [
+      13.7488,
+      63.0785
+     ],
+     "km": 34,
+     "inCounty": true
+    },
+    {
+     "id": 133190,
+     "name": "Mörsil",
+     "ll": [
+      13.6458,
+      63.3183
+     ],
+     "km": 34,
+     "inCounty": true
+    }
+   ],
+   "temp": [
+    {
+     "id": 134090,
+     "name": "Norderön",
+     "ll": [
+      14.3661,
+      63.1611
+     ],
+     "km": 10,
+     "inCounty": true
+    },
+    {
+     "id": 134110,
+     "name": "Östersund-Frösön Flygplats",
+     "ll": [
+      14.4869,
+      63.1981
+     ],
+     "km": 10,
+     "inCounty": true
+    },
+    {
+     "id": 133050,
+     "name": "Höglekardalen",
+     "ll": [
+      13.7488,
+      63.0785
+     ],
+     "km": 34,
+     "inCounty": true
+    },
+    {
+     "id": 134410,
+     "name": "Föllinge A",
+     "ll": [
+      14.6048,
+      63.6761
+     ],
+     "km": 50,
+     "inCounty": true
+    }
+   ]
+  },
+  "Gävleborg": {
+   "centroid": [
+    16.301,
+    61.448
+   ],
+   "rain": [
+    {
+     "id": 116260,
+     "name": "Finnfara",
+     "ll": [
+      16.264,
+      61.2678
+     ],
+     "km": 20,
+     "inCounty": true
+    },
+    {
+     "id": 116150,
+     "name": "Kilafors D",
+     "ll": [
+      16.5535,
+      61.2483
+     ],
+     "km": 26,
+     "inCounty": true
+    },
+    {
+     "id": 115220,
+     "name": "Edsbyn A",
+     "ll": [
+      15.7144,
+      61.3607
+     ],
+     "km": 33,
+     "inCounty": true
+    },
+    {
+     "id": 116170,
+     "name": "Söderala D",
+     "ll": [
+      16.9511,
+      61.2943
+     ],
+     "km": 39,
+     "inCounty": true
+    }
+   ],
+   "temp": [
+    {
+     "id": 115220,
+     "name": "Edsbyn A",
+     "ll": [
+      15.7144,
+      61.3607
+     ],
+     "km": 33,
+     "inCounty": true
+    },
+    {
+     "id": 116490,
+     "name": "Delsbo A",
+     "ll": [
+      16.5385,
+      61.8264
+     ],
+     "km": 44,
+     "inCounty": true
+    },
+    {
+     "id": 117440,
+     "name": "Hudiksvall",
+     "ll": [
+      17.0829,
+      61.7152
+     ],
+     "km": 51,
+     "inCounty": true
+    },
+    {
+     "id": 106570,
+     "name": "Åmot A",
+     "ll": [
+      16.4279,
+      60.9614
+     ],
+     "km": 55,
+     "inCounty": true
+    }
+   ]
+  },
+  "Dalarna": {
+   "centroid": [
+    14.35,
+    60.953
+   ],
+   "rain": [
+    {
+     "id": 104580,
+     "name": "Mora A",
+     "ll": [
+      14.5041,
+      60.9601
+     ],
+     "km": 8,
+     "inCounty": true
+    },
+    {
+     "id": 114060,
+     "name": "Gopshus",
+     "ll": [
+      14.2408,
+      61.0995
+     ],
+     "km": 17,
+     "inCounty": true
+    },
+    {
+     "id": 103570,
+     "name": "Venjan",
+     "ll": [
+      13.8977,
+      60.9417
+     ],
+     "km": 24,
+     "inCounty": true
+    },
+    {
+     "id": 114070,
+     "name": "Orsa D",
+     "ll": [
+      14.635,
+      61.1298
+     ],
+     "km": 25,
+     "inCounty": true
+    }
+   ],
+   "temp": [
+    {
+     "id": 104580,
+     "name": "Mora A",
+     "ll": [
+      14.5041,
+      60.9601
+     ],
+     "km": 8,
+     "inCounty": true
+    },
+    {
+     "id": 114140,
+     "name": "Älvdalen A",
+     "ll": [
+      14.0355,
+      61.2536
+     ],
+     "km": 37,
+     "inCounty": true
+    },
+    {
+     "id": 103420,
+     "name": "Malung A",
+     "ll": [
+      13.7072,
+      60.6765
+     ],
+     "km": 46,
+     "inCounty": true
+    },
+    {
+     "id": 105220,
+     "name": "Stora Spånsberget A",
+     "ll": [
+      15.1374,
+      60.3817
+     ],
+     "km": 77,
+     "inCounty": true
+    }
+   ]
+  },
+  "Uppsala": {
+   "centroid": [
+    17.577,
+    60.056
+   ],
+   "rain": [
+    {
+     "id": 107040,
+     "name": "Björklinge D",
+     "ll": [
+      17.5587,
+      60.0399
+     ],
+     "km": 2,
+     "inCounty": true
+    },
+    {
+     "id": 107010,
+     "name": "Vattholma D",
+     "ll": [
+      17.7207,
+      60.0286
+     ],
+     "km": 9,
+     "inCounty": true
+    },
+    {
+     "id": 97530,
+     "name": "Uppsala Flygplats",
+     "ll": [
+      17.593,
+      59.9
+     ],
+     "km": 17,
+     "inCounty": true
+    },
+    {
+     "id": 97520,
+     "name": "Uppsala",
+     "ll": [
+      17.632,
+      59.8471
+     ],
+     "km": 23,
+     "inCounty": true
+    }
+   ],
+   "temp": [
+    {
+     "id": 97530,
+     "name": "Uppsala Flygplats",
+     "ll": [
+      17.593,
+      59.9
+     ],
+     "km": 17,
+     "inCounty": true
+    },
+    {
+     "id": 97510,
+     "name": "Uppsala Aut",
+     "ll": [
+      17.632,
+      59.8471
+     ],
+     "km": 23,
+     "inCounty": true
+    },
+    {
+     "id": 107140,
+     "name": "Film A",
+     "ll": [
+      17.9043,
+      60.2358
+     ],
+     "km": 27,
+     "inCounty": true
+    },
+    {
+     "id": 106160,
+     "name": "Kerstinbo A",
+     "ll": [
+      16.9738,
+      60.2683
+     ],
+     "km": 41,
+     "inCounty": true
+    }
+   ]
+  },
+  "Västmanland": {
+   "centroid": [
+    16.172,
+    59.746
+   ],
+   "rain": [
+    {
+     "id": 95360,
+     "name": "Kolsva D",
+     "ll": [
+      15.9119,
+      59.5875
+     ],
+     "km": 23,
+     "inCounty": true
+    },
+    {
+     "id": 95500,
+     "name": "Skinnskatteberg",
+     "ll": [
+      15.7026,
+      59.8234
+     ],
+     "km": 28,
+     "inCounty": true
+    },
+    {
+     "id": 96350,
+     "name": "Västerås",
+     "ll": [
+      16.6001,
+      59.5972
+     ],
+     "km": 29,
+     "inCounty": true
+    },
+    {
+     "id": 96550,
+     "name": "Sala",
+     "ll": [
+      16.6571,
+      59.9038
+     ],
+     "km": 32,
+     "inCounty": true
+    }
+   ],
+   "temp": [
+    {
+     "id": 96350,
+     "name": "Västerås",
+     "ll": [
+      16.6001,
+      59.5972
+     ],
+     "km": 29,
+     "inCounty": true
+    },
+    {
+     "id": 96550,
+     "name": "Sala",
+     "ll": [
+      16.6571,
+      59.9038
+     ],
+     "km": 32,
+     "inCounty": true
+    },
+    {
+     "id": 96560,
+     "name": "Sala A",
+     "ll": [
+      16.6843,
+      59.9093
+     ],
+     "km": 34,
+     "inCounty": true
+    },
+    {
+     "id": 106040,
+     "name": "Brovallen",
+     "ll": [
+      16.3026,
+      60.0989
+     ],
+     "km": 40,
+     "inCounty": false
+    }
+   ]
+  },
+  "Örebro": {
+   "centroid": [
+    14.978,
+    59.358
+   ],
+   "rain": [
+    {
+     "id": 94190,
+     "name": "Kilsbergen-Suttarboda A",
+     "ll": [
+      14.8956,
+      59.2996
+     ],
+     "km": 8,
+     "inCounty": true
+    },
+    {
+     "id": 95240,
+     "name": "Ön",
+     "ll": [
+      15.1899,
+      59.4028
+     ],
+     "km": 13,
+     "inCounty": true
+    },
+    {
+     "id": 94170,
+     "name": "Villingsberg",
+     "ll": [
+      14.6902,
+      59.283
+     ],
+     "km": 18,
+     "inCounty": true
+    },
+    {
+     "id": 95160,
+     "name": "Örebro D",
+     "ll": [
+      15.2557,
+      59.2578
+     ],
+     "km": 19,
+     "inCounty": true
+    }
+   ],
+   "temp": [
+    {
+     "id": 94190,
+     "name": "Kilsbergen-Suttarboda A",
+     "ll": [
+      14.8956,
+      59.2996
+     ],
+     "km": 8,
+     "inCounty": true
+    },
+    {
+     "id": 95130,
+     "name": "Örebro Flygplats",
+     "ll": [
+      15.0455,
+      59.2289
+     ],
+     "km": 15,
+     "inCounty": true
+    },
+    {
+     "id": 94050,
+     "name": "Åtorp",
+     "ll": [
+      14.3652,
+      59.0963
+     ],
+     "km": 45,
+     "inCounty": true
+    },
+    {
+     "id": 95540,
+     "name": "Kloten A",
+     "ll": [
+      15.2522,
+      59.8703
+     ],
+     "km": 59,
+     "inCounty": true
+    }
+   ]
+  },
+  "Värmland": {
+   "centroid": [
+    13.153,
+    59.768
+   ],
+   "rain": [
+    {
+     "id": 93520,
+     "name": "Sunne A",
+     "ll": [
+      13.1166,
+      59.8639
+     ],
+     "km": 11,
+     "inCounty": true
+    },
+    {
+     "id": 93350,
+     "name": "Högboda",
+     "ll": [
+      13.0242,
+      59.5768
+     ],
+     "km": 22,
+     "inCounty": true
+    },
+    {
+     "id": 93500,
+     "name": "Munkfors",
+     "ll": [
+      13.5784,
+      59.836
+     ],
+     "km": 25,
+     "inCounty": true
+    },
+    {
+     "id": 93370,
+     "name": "Deje",
+     "ll": [
+      13.5742,
+      59.5954
+     ],
+     "km": 30,
+     "inCounty": true
+    }
+   ],
+   "temp": [
+    {
+     "id": 93520,
+     "name": "Sunne A",
+     "ll": [
+      13.1166,
+      59.8639
+     ],
+     "km": 11,
+     "inCounty": true
+    },
+    {
+     "id": 92410,
+     "name": "Arvika A",
+     "ll": [
+      12.6354,
+      59.6743
+     ],
+     "km": 31,
+     "inCounty": true
+    },
+    {
+     "id": 93220,
+     "name": "Karlstad Flygplats",
+     "ll": [
+      13.3374,
+      59.4446
+     ],
+     "km": 37,
+     "inCounty": true
+    },
+    {
+     "id": 103090,
+     "name": "Gustavsfors",
+     "ll": [
+      13.8062,
+      60.1508
+     ],
+     "km": 56,
+     "inCounty": true
+    }
+   ]
+  },
+  "Västra Götaland": {
+   "centroid": [
+    12.87,
+    58.321
+   ],
+   "rain": [
+    {
+     "id": 83190,
+     "name": "Hällum A",
+     "ll": [
+      13.0379,
+      58.3218
+     ],
+     "km": 10,
+     "inCounty": true
+    },
+    {
+     "id": 82160,
+     "name": "Trökörna",
+     "ll": [
+      12.6526,
+      58.2683
+     ],
+     "km": 14,
+     "inCounty": true
+    },
+    {
+     "id": 82260,
+     "name": "Såtenäs",
+     "ll": [
+      12.711,
+      58.428
+     ],
+     "km": 15,
+     "inCounty": true
+    },
+    {
+     "id": 83150,
+     "name": "Vedum",
+     "ll": [
+      13.0387,
+      58.1535
+     ],
+     "km": 21,
+     "inCounty": true
+    }
+   ],
+   "temp": [
+    {
+     "id": 83190,
+     "name": "Hällum A",
+     "ll": [
+      13.0379,
+      58.3218
+     ],
+     "km": 10,
+     "inCounty": true
+    },
+    {
+     "id": 82260,
+     "name": "Såtenäs",
+     "ll": [
+      12.711,
+      58.428
+     ],
+     "km": 15,
+     "inCounty": true
+    },
+    {
+     "id": 83320,
+     "name": "Lidköping",
+     "ll": [
+      13.1274,
+      58.5029
+     ],
+     "km": 25,
+     "inCounty": true
+    },
+    {
+     "id": 83270,
+     "name": "Skara",
+     "ll": [
+      13.4377,
+      58.407
+     ],
+     "km": 34,
+     "inCounty": true
+    }
+   ]
+  },
+  "Halland": {
+   "centroid": [
+    12.843,
+    56.96
+   ],
+   "rain": [
+    {
+     "id": 63590,
+     "name": "Torup A",
+     "ll": [
+      13.0601,
+      56.9494
+     ],
+     "km": 13,
+     "inCounty": true
+    },
+    {
+     "id": 62510,
+     "name": "Eftra D",
+     "ll": [
+      12.6452,
+      56.8584
+     ],
+     "km": 16,
+     "inCounty": true
+    },
+    {
+     "id": 72090,
+     "name": "Ullared A",
+     "ll": [
+      12.7732,
+      57.1134
+     ],
+     "km": 18,
+     "inCounty": true
+    },
+    {
+     "id": 72140,
+     "name": "Källsjö",
+     "ll": [
+      12.7018,
+      57.2322
+     ],
+     "km": 31,
+     "inCounty": true
+    }
+   ],
+   "temp": [
+    {
+     "id": 63590,
+     "name": "Torup A",
+     "ll": [
+      13.0601,
+      56.9494
+     ],
+     "km": 13,
+     "inCounty": true
+    },
+    {
+     "id": 72090,
+     "name": "Ullared A",
+     "ll": [
+      12.7732,
+      57.1134
+     ],
+     "km": 18,
+     "inCounty": true
+    },
+    {
+     "id": 62410,
+     "name": "Halmstad flygplats",
+     "ll": [
+      12.8167,
+      56.6833
+     ],
+     "km": 31,
+     "inCounty": true
+    },
+    {
+     "id": 72140,
+     "name": "Källsjö",
+     "ll": [
+      12.7018,
+      57.2322
+     ],
+     "km": 31,
+     "inCounty": true
+    }
+   ]
+  },
+  "Skåne": {
+   "centroid": [
+    13.599,
+    55.953
+   ],
+   "rain": [
+    {
+     "id": 53530,
+     "name": "Hörby A",
+     "ll": [
+      13.6673,
+      55.8624
+     ],
+     "km": 11,
+     "inCounty": true
+    },
+    {
+     "id": 63030,
+     "name": "Sösdala",
+     "ll": [
+      13.7305,
+      56.0284
+     ],
+     "km": 12,
+     "inCounty": true
+    },
+    {
+     "id": 53540,
+     "name": "Stehag",
+     "ll": [
+      13.4395,
+      55.8814
+     ],
+     "km": 13,
+     "inCounty": true
+    },
+    {
+     "id": 53570,
+     "name": "Knopparp D",
+     "ll": [
+      13.8466,
+      55.9297
+     ],
+     "km": 16,
+     "inCounty": true
+    }
+   ],
+   "temp": [
+    {
+     "id": 53530,
+     "name": "Hörby A",
+     "ll": [
+      13.6673,
+      55.8624
+     ],
+     "km": 11,
+     "inCounty": true
+    },
+    {
+     "id": 64030,
+     "name": "Kristianstad",
+     "ll": [
+      14.17,
+      56.0221
+     ],
+     "km": 36,
+     "inCounty": true
+    },
+    {
+     "id": 53430,
+     "name": "Lund",
+     "ll": [
+      13.2251,
+      55.6932
+     ],
+     "km": 37,
+     "inCounty": true
+    },
+    {
+     "id": 63160,
+     "name": "Hästveda",
+     "ll": [
+      13.9431,
+      56.28
+     ],
+     "km": 42,
+     "inCounty": true
+    }
+   ]
+  },
+  "Kronoberg": {
+   "centroid": [
+    14.575,
+    56.802
+   ],
+   "rain": [
+    {
+     "id": 64510,
+     "name": "Växjö A",
+     "ll": [
+      14.8296,
+      56.8463
+     ],
+     "km": 16,
+     "inCounty": true
+    },
+    {
+     "id": 64410,
+     "name": "Hyltan",
+     "ll": [
+      14.3335,
+      56.6816
+     ],
+     "km": 20,
+     "inCounty": true
+    },
+    {
+     "id": 74000,
+     "name": "Moheda D",
+     "ll": [
+      14.5683,
+      57.0063
+     ],
+     "km": 23,
+     "inCounty": true
+    },
+    {
+     "id": 74010,
+     "name": "Tjureda",
+     "ll": [
+      14.8065,
+      57.0387
+     ],
+     "km": 30,
+     "inCounty": true
+    }
+   ],
+   "temp": [
+    {
+     "id": 64510,
+     "name": "Växjö A",
+     "ll": [
+      14.8296,
+      56.8463
+     ],
+     "km": 16,
+     "inCounty": true
+    },
+    {
+     "id": 64320,
+     "name": "Tingsryd-Degerhaga",
+     "ll": [
+      14.8989,
+      56.5375
+     ],
+     "km": 35,
+     "inCounty": true
+    },
+    {
+     "id": 63510,
+     "name": "Ljungby A",
+     "ll": [
+      13.8794,
+      56.8525
+     ],
+     "km": 43,
+     "inCounty": true
+    },
+    {
+     "id": 65510,
+     "name": "Kosta",
+     "ll": [
+      15.471,
+      56.841
+     ],
+     "km": 55,
+     "inCounty": true
+    }
+   ]
+  },
+  "Blekinge": {
+   "centroid": [
+    15.176,
+    56.287
+   ],
+   "rain": [
+    {
+     "id": 65160,
+     "name": "Ronneby-Bredåkra",
+     "ll": [
+      15.265,
+      56.267
+     ],
+     "km": 6,
+     "inCounty": true
+    },
+    {
+     "id": 65150,
+     "name": "Bräkne-Hoby",
+     "ll": [
+      15.1279,
+      56.233
+     ],
+     "km": 7,
+     "inCounty": true
+    },
+    {
+     "id": 65260,
+     "name": "Eringsboda D",
+     "ll": [
+      15.3522,
+      56.4478
+     ],
+     "km": 21,
+     "inCounty": true
+    },
+    {
+     "id": 64130,
+     "name": "Karlshamn",
+     "ll": [
+      14.8494,
+      56.182
+     ],
+     "km": 23,
+     "inCounty": true
+    }
+   ],
+   "temp": [
+    {
+     "id": 65160,
+     "name": "Ronneby-Bredåkra",
+     "ll": [
+      15.265,
+      56.267
+     ],
+     "km": 6,
+     "inCounty": true
+    },
+    {
+     "id": 64130,
+     "name": "Karlshamn",
+     "ll": [
+      14.8494,
+      56.182
+     ],
+     "km": 23,
+     "inCounty": true
+    },
+    {
+     "id": 64020,
+     "name": "Hanö A",
+     "ll": [
+      14.8463,
+      56.0135
+     ],
+     "km": 37,
+     "inCounty": true
+    },
+    {
+     "id": 65090,
+     "name": "Karlskrona-Söderstjerna",
+     "ll": [
+      15.589,
+      56.15
+     ],
+     "km": 30,
+     "inCounty": false
+    }
+   ]
+  },
+  "Kalmar": {
+   "centroid": [
+    16.051,
+    57.254
+   ],
+   "rain": [
+    {
+     "id": 75250,
+     "name": "Målilla A",
+     "ll": [
+      15.8009,
+      57.3845
+     ],
+     "km": 21,
+     "inCounty": true
+    },
+    {
+     "id": 76160,
+     "name": "Oskarshamn",
+     "ll": [
+      16.4114,
+      57.267
+     ],
+     "km": 22,
+     "inCounty": true
+    },
+    {
+     "id": 75190,
+     "name": "Virserum-Rödmossa",
+     "ll": [
+      15.5697,
+      57.293
+     ],
+     "km": 29,
+     "inCounty": true
+    },
+    {
+     "id": 75310,
+     "name": "Ungsberg",
+     "ll": [
+      15.916,
+      57.5102
+     ],
+     "km": 30,
+     "inCounty": true
+    }
+   ],
+   "temp": [
+    {
+     "id": 75250,
+     "name": "Målilla A",
+     "ll": [
+      15.8009,
+      57.3845
+     ],
+     "km": 21,
+     "inCounty": true
+    },
+    {
+     "id": 76160,
+     "name": "Oskarshamn",
+     "ll": [
+      16.4114,
+      57.267
+     ],
+     "km": 22,
+     "inCounty": true
+    },
+    {
+     "id": 76420,
+     "name": "Gladhammar A",
+     "ll": [
+      16.4526,
+      57.7068
+     ],
+     "km": 56,
+     "inCounty": true
+    },
+    {
+     "id": 66420,
+     "name": "Kalmar flygplats",
+     "ll": [
+      16.2922,
+      56.6784
+     ],
+     "km": 66,
+     "inCounty": true
+    }
+   ]
+  },
+  "Jönköping": {
+   "centroid": [
+    14.41,
+    57.539
+   ],
+   "rain": [
+    {
+     "id": 74300,
+     "name": "Tomtabacken A",
+     "ll": [
+      14.4645,
+      57.4981
+     ],
+     "km": 6,
+     "inCounty": true
+    },
+    {
+     "id": 74360,
+     "name": "Malmbäck D",
+     "ll": [
+      14.5196,
+      57.5983
+     ],
+     "km": 9,
+     "inCounty": true
+    },
+    {
+     "id": 74270,
+     "name": "Skillingaryd",
+     "ll": [
+      14.0523,
+      57.4134
+     ],
+     "km": 26,
+     "inCounty": true
+    },
+    {
+     "id": 74240,
+     "name": "Nävelsjö",
+     "ll": [
+      14.8837,
+      57.4396
+     ],
+     "km": 30,
+     "inCounty": true
+    }
+   ],
+   "temp": [
+    {
+     "id": 74300,
+     "name": "Tomtabacken A",
+     "ll": [
+      14.4645,
+      57.4981
+     ],
+     "km": 6,
+     "inCounty": true
+    },
+    {
+     "id": 74460,
+     "name": "Jönköping-Axamos Flygplats",
+     "ll": [
+      14.0733,
+      57.7514
+     ],
+     "km": 31,
+     "inCounty": true
+    },
+    {
+     "id": 74180,
+     "name": "Hagshult",
+     "ll": [
+      14.137,
+      57.292
+     ],
+     "km": 32,
+     "inCounty": true
+    },
+    {
+     "id": 74490,
+     "name": "Ramsjöholm",
+     "ll": [
+      14.4286,
+      57.8431
+     ],
+     "km": 34,
+     "inCounty": true
+    }
+   ]
+  },
+  "Stockholm": {
+   "centroid": [
+    18.102,
+    59.5
+   ],
+   "rain": [
+    {
+     "id": 98310,
+     "name": "Vallentuna",
+     "ll": [
+      18.0792,
+      59.5185
+     ],
+     "km": 2,
+     "inCounty": true
+    },
+    {
+     "id": 98230,
+     "name": "Stockholm-Observatoriekullen A",
+     "ll": [
+      18.0549,
+      59.3417
+     ],
+     "km": 18,
+     "inCounty": true
+    },
+    {
+     "id": 98440,
+     "name": "Rimbo",
+     "ll": [
+      18.4487,
+      59.7101
+     ],
+     "km": 30,
+     "inCounty": true
+    },
+    {
+     "id": 98420,
+     "name": "Bergshamra",
+     "ll": [
+      18.6264,
+      59.6275
+     ],
+     "km": 33,
+     "inCounty": true
+    }
+   ],
+   "temp": [
+    {
+     "id": 97400,
+     "name": "Stockholm-Arlanda Flygplats",
+     "ll": [
+      17.9545,
+      59.6269
+     ],
+     "km": 16,
+     "inCounty": true
+    },
+    {
+     "id": 97200,
+     "name": "Stockholm-Bromma Flygplats",
+     "ll": [
+      17.9513,
+      59.3537
+     ],
+     "km": 18,
+     "inCounty": true
+    },
+    {
+     "id": 98230,
+     "name": "Stockholm-Observatoriekullen A",
+     "ll": [
+      18.0549,
+      59.3417
+     ],
+     "km": 18,
+     "inCounty": true
+    },
+    {
+     "id": 97280,
+     "name": "Adelsö A",
+     "ll": [
+      17.5213,
+      59.3579
+     ],
+     "km": 36,
+     "inCounty": true
+    }
+   ]
+  },
+  "Östergötland": {
+   "centroid": [
+    15.66,
+    58.368
+   ],
+   "rain": [
+    {
+     "id": 85240,
+     "name": "Linköping-Malmslätt",
+     "ll": [
+      15.523,
+      58.398
+     ],
+     "km": 9,
+     "inCounty": true
+    },
+    {
+     "id": 85180,
+     "name": "Härsnäs",
+     "ll": [
+      15.2336,
+      58.2884
+     ],
+     "km": 26,
+     "inCounty": true
+    },
+    {
+     "id": 85200,
+     "name": "Sya",
+     "ll": [
+      15.2247,
+      58.325
+     ],
+     "km": 26,
+     "inCounty": true
+    },
+    {
+     "id": 85350,
+     "name": "Vånga D",
+     "ll": [
+      15.8113,
+      58.5876
+     ],
+     "km": 26,
+     "inCounty": true
+    }
+   ],
+   "temp": [
+    {
+     "id": 85240,
+     "name": "Linköping-Malmslätt",
+     "ll": [
+      15.523,
+      58.398
+     ],
+     "km": 9,
+     "inCounty": true
+    },
+    {
+     "id": 85180,
+     "name": "Härsnäs",
+     "ll": [
+      15.2336,
+      58.2884
+     ],
+     "km": 26,
+     "inCounty": true
+    },
+    {
+     "id": 86340,
+     "name": "Norrköping-SMHI",
+     "ll": [
+      16.147,
+      58.5828
+     ],
+     "km": 37,
+     "inCounty": true
+    },
+    {
+     "id": 85050,
+     "name": "Malexander A",
+     "ll": [
+      15.233,
+      58.0716
+     ],
+     "km": 41,
+     "inCounty": true
+    }
+   ]
+  },
+  "Södermanland": {
+   "centroid": [
+    16.69,
+    59.086
+   ],
+   "rain": [
+    {
+     "id": 96090,
+     "name": "Hälleforsnäs D",
+     "ll": [
+      16.5063,
+      59.1561
+     ],
+     "km": 13,
+     "inCounty": true
+    },
+    {
+     "id": 96010,
+     "name": "Frändesta",
+     "ll": [
+      16.8801,
+      59.0105
+     ],
+     "km": 14,
+     "inCounty": true
+    },
+    {
+     "id": 96060,
+     "name": "Granhed D",
+     "ll": [
+      16.4349,
+      59.1012
+     ],
+     "km": 15,
+     "inCounty": true
+    },
+    {
+     "id": 96040,
+     "name": "Floda A",
+     "ll": [
+      16.3944,
+      59.0558
+     ],
+     "km": 17,
+     "inCounty": true
+    }
+   ],
+   "temp": [
+    {
+     "id": 96040,
+     "name": "Floda A",
+     "ll": [
+      16.3944,
+      59.0558
+     ],
+     "km": 17,
+     "inCounty": true
+    },
+    {
+     "id": 96190,
+     "name": "Eskilstuna A",
+     "ll": [
+      16.4522,
+      59.3825
+     ],
+     "km": 36,
+     "inCounty": true
+    },
+    {
+     "id": 87400,
+     "name": "Oxelösund",
+     "ll": [
+      17.1199,
+      58.6772
+     ],
+     "km": 52,
+     "inCounty": true
+    },
+    {
+     "id": 86420,
+     "name": "Kolmården-Strömsfors A",
+     "ll": [
+      16.3069,
+      58.6892
+     ],
+     "km": 49,
+     "inCounty": false
+    }
+   ]
+  },
+  "Norrbotten": {
+   "centroid": [
+    20.092,
+    66.953
+   ],
+   "rain": [
+    {
+     "id": 169980,
+     "name": "Porjus",
+     "ll": [
+      19.791,
+      66.9657
+     ],
+     "km": 13,
+     "inCounty": true
+    },
+    {
+     "id": 180760,
+     "name": "Gällivare A",
+     "ll": [
+      20.6413,
+      67.1407
+     ],
+     "km": 32,
+     "inCounty": true
+    },
+    {
+     "id": 180770,
+     "name": "Latnivaara A",
+     "ll": [
+      20.2704,
+      67.2551
+     ],
+     "km": 34,
+     "inCounty": true
+    },
+    {
+     "id": 170930,
+     "name": "Nattavaara A",
+     "ll": [
+      20.9238,
+      66.7516
+     ],
+     "km": 43,
+     "inCounty": true
+    }
+   ],
+   "temp": [
+    {
+     "id": 180760,
+     "name": "Gällivare A",
+     "ll": [
+      20.6413,
+      67.1407
+     ],
+     "km": 32,
+     "inCounty": true
+    },
+    {
+     "id": 180770,
+     "name": "Latnivaara A",
+     "ll": [
+      20.2704,
+      67.2551
+     ],
+     "km": 34,
+     "inCounty": true
+    },
+    {
+     "id": 170930,
+     "name": "Nattavaara A",
+     "ll": [
+      20.9238,
+      66.7516
+     ],
+     "km": 43,
+     "inCounty": true
+    },
+    {
+     "id": 178820,
+     "name": "Björkudden",
+     "ll": [
+      18.7131,
+      67.3936
+     ],
+     "km": 77,
+     "inCounty": true
+    }
+   ]
+  },
+  "Gotland": {
+   "centroid": [
+    18.509,
+    57.487
+   ],
+   "rain": [
+    {
+     "id": 78230,
+     "name": "Vänge",
+     "ll": [
+      18.4862,
+      57.4349
+     ],
+     "km": 6,
+     "inCounty": true
+    },
+    {
+     "id": 78190,
+     "name": "Ljugarn D",
+     "ll": [
+      18.7132,
+      57.3566
+     ],
+     "km": 19,
+     "inCounty": true
+    },
+    {
+     "id": 78270,
+     "name": "Sanda",
+     "ll": [
+      18.2111,
+      57.4254
+     ],
+     "km": 19,
+     "inCounty": true
+    },
+    {
+     "id": 78390,
+     "name": "Visby D",
+     "ll": [
+      18.3013,
+      57.6234
+     ],
+     "km": 20,
+     "inCounty": true
+    }
+   ],
+   "temp": [
+    {
+     "id": 78400,
+     "name": "Visby Flygplats",
+     "ll": [
+      18.3516,
+      57.6678
+     ],
+     "km": 22,
+     "inCounty": true
+    },
+    {
+     "id": 68560,
+     "name": "Hoburg A",
+     "ll": [
+      18.1506,
+      56.9209
+     ],
+     "km": 67,
+     "inCounty": true
+    },
+    {
+     "id": 78280,
+     "name": "Östergarnsholm A",
+     "ll": [
+      18.9839,
+      57.4408
+     ],
+     "km": 29,
+     "inCounty": false
+    },
+    {
+     "id": 78550,
+     "name": "Fårösund Ar A",
+     "ll": [
+      18.9533,
+      57.9165
+     ],
+     "km": 55,
+     "inCounty": false
+    }
+   ]
+  }
+ },
+ "params": {
+  "rain": 5,
+  "temp": 2
+ }
+}

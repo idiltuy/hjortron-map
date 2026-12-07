@@ -1,0 +1,43 @@
+# Daily weather for the growth forecast, 1 June – 31 October (plus 1 November to catch 31 October).
+# Fetches SMHI observations and the MET Norway 7-day outlook, commits public/data/wx-live.json and
+# wx-outlook.json, then dispatches the Deploy workflow (commits made with GITHUB_TOKEN don't trigger
+# push workflows by themselves).
+name: Weather
+on:
+  schedule:
+    - cron: "30 5 * 6-10 *"
+    - cron: "30 5 1 11 *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: weather
+  cancel-in-progress: false
+
+jobs:
+  weather:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Fetch SMHI observations and MET Norway outlook
+        env:
+          # MET Norway's terms require an identifying User-Agent with a way to contact you
+          MET_USER_AGENT: hjortron-map/1.0 https://github.com/${{ github.repository }}
+        run: npm run data:weather
+      - name: Commit and deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/wx-live.json public/data/wx-outlook.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "No weather changes"; exit 0; fi
+          git commit -m "Weather $(date -u +%F)"
+          git push
+          gh workflow run deploy.yml --ref main -f refresh=false

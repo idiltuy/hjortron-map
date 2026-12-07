@@ -1,0 +1,61 @@
+# Build the site and publish it to GitHub Pages.
+# - on every push to main
+# - weekly (Monday): first refreshes GBIF counts, boundaries and the backtest, and commits them.
+#   The weekly commit also keeps the repo "active", so GitHub doesn't disable the weather schedule
+#   over the winter (scheduled workflows stop after 60 days without repository activity).
+# - when weather.yml has committed new weather (it dispatches this workflow with refresh=false)
+name: Deploy
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "15 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      refresh:
+        description: Refresh GBIF data before building
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Refresh GBIF data
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh)
+        run: npm run data
+      - name: Commit refreshed data
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data
+          git diff --cached --quiet || (git commit -m "Refresh GBIF counts and backtest" && git push)
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4

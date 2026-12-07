@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hjortron & svamp map</title>
+<meta name="description" content="Where to find cloudberries and edible mushrooms in Sweden: GBIF sightings on a zoomable map, plus a weather-based growth forecast from SMHI.">
+<meta name="theme-color" content="#173a2b">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='%23f08c12'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.gbif.org"><link rel="preconnect" href="https://tiles.openfreemap.org">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a forager's field map — calm, outdoorsy, practical.
+   IDEA: the folded orienteering/field-guide map you carry into the skog.
+   PICTURE: Sweden's sightings of the chosen species, from hexagons down to single finds.
+   COLOUR+TYPE: spruce-green band, birch-white paper, cloudberry amber accent; Young Serif + Instrument Sans.
+   LAYOUT: band header → map with thumb-reach controls + county card → forecast → backtest → season → notes → links → data credits. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#0f1a15);--ink:light-dark(#18231d,#e9efe9);--mut:light-dark(#5b675f,#9fb0a6);--band:light-dark(#173a2b,#0a2419);--land:light-dark(#e9ece4,#1d2b24);--edge:light-dark(#fbfaf6,#0f1a15);--card:light-dark(#ffffff,#16241d);--line:light-dark(#dfe3da,#2a3a31);--amber:#f08c12}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+a{color:inherit}button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.small{font-size:13px;color:var(--mut)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{background:var(--band);color:#eef4ef;padding-bottom:22px}
+.top h1{font-size:clamp(30px,5vw,52px);color:#fff}
+.top p{max-width:62ch;margin:12px 0 0;color:#cfe0d5}
+.top a.jump{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;color:#fff;font-weight:600}
+
+/* map app: on phones the map plus its controls fill one screen, controls at the bottom for the thumb */
+.mapband{padding-top:16px}
+.main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.mapapp{display:flex;flex-direction:column;gap:8px;height:min(82vh,860px)}
+.mapbox{position:relative;flex:1;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--land)}
+#map{position:absolute;inset:0}
+.mstatus{position:absolute;left:10px;top:10px;right:56px;pointer-events:none;display:flex}
+.mstatus span{background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;box-shadow:0 1px 4px #0003}
+.mstatus span:empty{display:none}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 1px;scroll-snap-type:x proximity}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;scroll-snap-align:start;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.chip small{font-weight:400;color:var(--mut)}
+.chip[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.chip[aria-pressed=true] small{color:#cfe0d5}
+.toggle{display:flex;gap:4px;background:var(--land);border-radius:10px;padding:4px}
+.toggle button{flex:1;min-height:40px;border:0;border-radius:7px;background:transparent;cursor:pointer;font-size:14px;font-weight:600;color:var(--mut)}
+.toggle button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.legend{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.legend .ramp{flex:1;height:10px;border-radius:5px}
+.back{min-height:44px;padding:8px 16px;border-radius:10px;border:0;background:var(--band);color:#fff;font-weight:600;cursor:pointer;margin-bottom:12px}
+.zoom{margin-top:14px;min-height:46px;width:100%;border:0;border-radius:10px;background:var(--c);color:#fff;font-weight:700;font-size:16px;cursor:pointer;text-shadow:0 1px 2px #0005}
+.zoom.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line);text-shadow:none;margin-top:8px}
+.side h2{font-size:clamp(28px,3.4vw,40px)}
+.sci{font-style:italic;color:var(--mut);margin:4px 0 16px}
+.county{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:18px}
+.county h3{font-size:24px}
+.big{font:700 clamp(34px,5vw,48px)/1 "Instrument Sans",sans-serif;margin:10px 0 2px}
+.county .row{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut)}
+.rank{list-style:none;padding:0;margin:0}
+.rank li{display:grid;grid-template-columns:1.6em minmax(0,7.5em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:3px 0;font-size:14px}
+.rank button{background:none;border:0;padding:0;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;min-height:36px}
+.rank .bar{height:10px;border-radius:5px;background:var(--c)}
+.rank .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:820px){
+  .main{grid-template-columns:minmax(0,1fr)}
+  .mapband{padding:0 0 28px}.mapband .side{padding:0 16px}
+  .mapapp{height:100svh;padding:8px 8px max(8px,env(safe-area-inset-bottom))}
+  .mapbox{border-radius:12px}
+}
+/* map popups and controls */
+.maplibregl-popup-content{background:var(--card);color:var(--ink);border-radius:12px;padding:12px 14px;font:14px/1.45 "Instrument Sans",system-ui,sans-serif;box-shadow:0 4px 14px #0004;max-width:260px}
+.maplibregl-popup-tip{display:none}
+.maplibregl-popup-close-button{width:36px;height:36px;font-size:22px;color:var(--mut)}
+.pop b{display:block;font-size:15px;margin-right:24px}.pop span{display:block;color:var(--mut)}.pop a{display:inline-flex;min-height:36px;align-items:center;font-weight:600}
+.maplibregl-ctrl-group button{width:44px!important;height:44px!important}
+.maplibregl-ctrl-bottom-right{margin-bottom:4px}
+
+.fc{background:var(--band);color:#eef4ef}
+.fc h2{font-size:clamp(26px,3.4vw,40px);color:#fff}
+.fc .lead{color:#cfe0d5;max-width:66ch;margin:8px 0 0}
+.fcgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,3vw,40px);margin-top:22px;align-items:start}
+.fcmap{background:#0e2a1e;border-radius:14px;padding:12px}
+#fmap{width:100%;height:auto;display:block;max-height:70vh}
+#fmap path{stroke:#0e2a1e;stroke-width:1.2;cursor:pointer;vector-effect:non-scaling-stroke}
+#fmap path.sel{stroke:#fff;stroke-width:2.4}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#ffffff1a;font-size:13px;font-weight:600;color:#fff}
+.badge i{width:8px;height:8px;border-radius:50%;background:#f6c344}
+.ctrl{display:flex;align-items:center;gap:12px;margin:14px 0 6px}
+.ctrl button{min-height:44px;min-width:44px;border-radius:10px;border:0;background:#eef4ef;color:#11291e;font-weight:700;cursor:pointer}
+.ctrl input{flex:1;accent-color:var(--amber);height:44px}
+.fdate{font:700 clamp(20px,3vw,30px)/1 "Instrument Sans",sans-serif;color:#fff;text-align:right}
+.fdate small{display:block;font-size:12px;font-weight:600;color:#f6c344;margin-top:3px}
+.fcard{background:#eef4ef;color:#11291e;border-radius:14px;padding:18px 20px}
+.fcard h3{font-size:24px}
+.fscore{display:flex;align-items:baseline;gap:10px;margin:8px 0 2px}
+.fscore b{font:700 clamp(40px,6vw,56px)/1 "Instrument Sans",sans-serif}
+.fscore span{font-weight:700;font-size:18px}
+.fstats{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:#3d5246;margin-top:6px}
+.chart{position:relative;height:150px;margin-top:12px}
+.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.ftop{list-style:none;padding:0;margin:16px 0 0}
+.ftop li{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) 2.6em;gap:10px;align-items:center;padding:4px 0;font-size:14px;color:#dbe8df}
+.ftop button{background:none;border:0;color:inherit;text-align:left;cursor:pointer;padding:0;min-height:36px;text-decoration:underline;text-decoration-color:#ffffff40;text-underline-offset:3px}
+.ftop .bar{height:10px;border-radius:5px;background:var(--c)}
+.ftop .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:#fff}
+.fnote{font-size:13px;color:#a9c2b3;margin-top:10px}
+@media(max-width:820px){.fcgrid{grid-template-columns:minmax(0,1fr)}#fmap{max-height:52vh}}
+
+.bt h2{font-size:clamp(24px,3vw,34px)}
+.bt .lead{max-width:66ch;margin:8px 0 0}
+.mults{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.mult{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.mult h3{font-size:18px;margin-bottom:6px}
+.mult .chart{height:140px;margin-top:4px}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mut);margin-top:12px}
+.key i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+@media(max-width:820px){.mults{grid-template-columns:minmax(0,1fr)}}
+
+.season{background:var(--land)}
+.season h2{font-size:clamp(26px,3vw,36px);margin-bottom:6px}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:170px;margin-top:20px}
+.mo{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:12px;color:var(--mut)}
+.mo .b{background:var(--c);border-radius:6px 6px 2px 2px;min-height:2px;transition:height .4s}
+.mo.now span{color:var(--ink);font-weight:700}
+.mo.now .b{outline:2px dashed var(--ink);outline-offset:2px}
+
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.note h3{font-size:20px;margin-bottom:6px}.note p{margin:0}
+.note.warn{border-color:#c2410c;background:light-dark(#fff4ed,#2a1a12)}
+@media(max-width:820px){.notes{grid-template-columns:minmax(0,1fr)}}
+
+.spots{background:var(--band);color:#eef4ef}
+.spots h2{font-size:clamp(26px,3vw,36px);color:#fff}
+.spots p{color:#cfe0d5;max-width:66ch}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;background:#eef4ef;color:#11291e;font-weight:600;text-decoration:none}
+.links a.ghost{background:transparent;color:#eef4ef;border:1.5px solid #4f7a63}
+
+.credits h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:10px}
+.credits ul{margin:0;padding-left:18px;max-width:80ch;font-size:14px}
+.credits li{margin:6px 0}
+.credits code{font-size:12px;word-break:break-all}
+</style></head><body>
+
+<header class="band top"><div class="wrap">
+<h1>Var växer det? Hjortron &amp; svamp across Sweden</h1>
+<p id="lead">Pick what you're hunting. The map shows where people have reported finding it: real sightings from GBIF, which carries Sweden's Artportalen records. Zoom in to see each find.</p>
+<a class="jump" href="#forecast">Growth forecast ↓</a>
+</div></header>
+
+<section class="band mapband" id="mapsec"><div class="wrap main">
+<div class="mapapp">
+  <div class="mapbox"><div id="map" role="region" aria-label="Map of sightings"></div><div class="mstatus" aria-live="polite"><span id="mstatus"></span></div></div>
+  <div class="legend" id="legend"><span>Few</span><span class="ramp" id="ramp"></span><span>Many</span></div>
+  <div class="toggle" id="measure" role="group" aria-label="Measure" hidden><button data-m="idx" aria-pressed="true">Hotspot index</button><button data-m="area" aria-pressed="false">Per 1,000 km²</button><button data-m="raw" aria-pressed="false">Total</button></div>
+  <div class="toggle" id="layer" role="group" aria-label="Map layer"><button data-l="pts" aria-pressed="true">Sightings</button><button data-l="lan" aria-pressed="false">Län</button><button data-l="kom" aria-pressed="false">Kommuner</button></div>
+  <div class="chips" id="chips" role="group" aria-label="Species"></div>
+</div>
+<div class="side">
+<button id="back" class="back" hidden>← All of Sweden</button>
+<h2 id="spName"></h2><p class="sci" id="spSci"></p>
+<div class="county" id="county"></div>
+<h3 id="rankT" style="font-size:20px;margin-bottom:8px">Best counties</h3>
+<ol class="rank" id="rank"></ol>
+<p class="small">Raw counts follow people as much as plants — busy areas near cities report more of everything. The hotspot index corrects for that by comparing each species to all plant (hjortron) or fungus (mushrooms) records from the same area.</p>
+</div>
+</div></section>
+
+<section class="band fc" id="forecast"><div class="wrap">
+<span class="badge" id="fbadge"><i></i><span>Replay of the 2026 season</span></span>
+<h2 style="margin-top:12px">Growth forecast: where it's fruiting now</h2>
+<p class="lead">Each county gets a 0–100 score from SMHI's weather data. The score is high when rain soaked the ground 3–16 days earlier and the past week's temperatures suit the species. Frost brings it down. In season the last 7 days come from MET Norway's forecast; off-season, you can scrub through the 2026 season to see how it works.</p>
+<div class="fcgrid">
+<div>
+<div class="ctrl"><button id="fplay" aria-label="Play">▶</button><input type="range" id="fslider" aria-label="Date"><span class="fdate" id="fdate"></span></div>
+<div class="fcmap"><svg id="fmap" role="img" aria-label="Forecast map"></svg></div>
+<p class="fnote" id="fmsg"></p>
+</div>
+<div>
+<div class="fcard" id="fcard"></div>
+<h3 style="font-size:20px;margin:20px 0 0;color:#fff">Best bets on this day</h3>
+<ol class="ftop" id="ftop"></ol>
+</div>
+</div>
+</div></section>
+
+<section class="band bt" id="backtest"><div class="wrap">
+<h2 id="btT">Did it work? Testing against 2026</h2>
+<p class="lead" id="btP"></p>
+<div class="mults" id="mults"></div>
+<div class="key"><span><i style="background:var(--c);opacity:.45"></i>Real sightings per half-month</span><span><i style="background:var(--ink);height:3px"></i>Model's average score</span></div>
+</div></section>
+
+<section class="band season"><div class="wrap">
+<h2 id="seasonT"></h2><p id="seasonP" style="max-width:66ch;margin:0"></p>
+<div class="months" id="months"></div>
+<p class="small" id="seasonNote"></p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2 style="font-size:clamp(26px,3vw,36px)">On the ground</h2>
+<div class="notes" id="notes"></div>
+</div></section>
+
+<section class="band spots"><div class="wrap">
+<h2>Going further</h2>
+<p>Zoom the map in to see single sightings, and switch to Kommuner to narrow it to an area you can drive to. From there, look at a topo map for the right terrain — open bogs for hjortron, mossy forest for mushrooms. A dot marks where someone found it once, not a guarantee it's there now, and private gardens and nature reserves have their own rules.</p>
+<div class="links" id="links"></div>
+</div></section>
+
+<section class="band credits" id="credits"><div class="wrap">
+<h2>About the data</h2>
+<ul id="creditList">
+<li><b>Sightings:</b> <span id="gbifCite">GBIF.org occurrence data for Sweden.</span> Most Swedish records come from <a href="https://www.artportalen.se/" target="_blank" rel="noopener">Artportalen</a>, run by <a href="https://www.artdatabanken.se/" target="_blank" rel="noopener">SLU Artdatabanken</a>. Records are CC0, CC BY or CC BY-NC by dataset; see each record on GBIF.</li>
+<li><b>Weather observations:</b> <a href="https://www.smhi.se/data/meteorologi/ladda-ner-meteorologiska-observationer" target="_blank" rel="noopener">SMHI open data</a> (CC BY 4.0), daily precipitation and mean temperature, one station per county (fallback to the nearest station when one is missing).</li>
+<li><b>7-day outlook:</b> <a href="https://api.met.no/" target="_blank" rel="noopener">MET Norway</a> Locationforecast, Norwegian Meteorological Institute (CC BY 4.0).</li>
+<li><b>Map:</b> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL), tiles by <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a>. Topo maps: <a href="https://minkarta.lantmateriet.se/" target="_blank" rel="noopener">Lantmäteriet</a>.</li>
+<li><b>Boundaries:</b> <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener">geoBoundaries</a> (län CC BY 3.0, kommuner CC0), matched to GBIF's GADM regions.</li>
+</ul>
+<p class="small" id="dataDates"></p>
+</div></section>
+
+<script type="module" src="/src/main.js"></script>
+</body></html>

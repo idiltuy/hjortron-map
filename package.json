@@ -1,0 +1,25 @@
+{
+  "name": "hjortron-map",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test test/*.test.js",
+    "data:stations": "node scripts/pick-stations.mjs",
+    "data:weather": "node scripts/fetch-weather.mjs",
+    "data:wx2026": "node scripts/fetch-weather.mjs --season 2026",
+    "data:bounds": "node scripts/build-bounds.mjs",
+    "data:gbif": "node scripts/build-gbif.mjs",
+    "data:backtest": "node scripts/build-backtest.mjs",
+    "data": "npm run data:bounds && npm run data:gbif && npm run data:backtest"
+  },
+  "dependencies": {
+    "maplibre-gl": "^4.7.1"
+  },
+  "devDependencies": {
+    "mapshaper": "^0.6.102",
+    "vite": "^5.4.11"
+  }
+}
