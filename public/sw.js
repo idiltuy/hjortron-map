@@ -9,7 +9,8 @@ async function trim(cache) { const ks = await cache.keys(); for (let i = 0; i < 
 
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
-  if (e.request.method !== "GET") return;
+  // range requests (the wetland PMTiles) go straight to the network: the Cache API can't store partial responses
+  if (e.request.method !== "GET" || e.request.headers.has("range")) return;
   if (u.origin === location.origin) {
     // stale-while-revalidate for our own files
     e.respondWith(caches.open(V).then(async c => {

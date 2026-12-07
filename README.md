@@ -26,14 +26,19 @@ CC BY-NC-SA 4.0 for **non-commercial** use only; the credit must stay visible on
 shown. If the site ever carries ads or paid features, it needs a commercial EOX licence or another
 imagery source (Lantmäteriet's ortofoto with a Geotorget key would also be sharper).
 
-**Bog and Paths overlays** come from the basemap's own OpenStreetMap vector tiles (OpenFreeMap):
-`landcover` class `wetland`, and `transportation` roads, forest tracks and footpaths (footpaths only
-exist in zoom-14 tiles). A sighting's popup reads the nine zoom-14 tiles around it
-(`src/nearby.js`) to give the distance to the nearest road/track/path and, for hjortron, to the
-nearest mapped wetland. OSM wetland mapping in Sweden is incomplete; Naturvårdsverket's
-Nationella marktäckedata (CC0, 10 m) would be the thorough upgrade.
+**Bog overlay:** `public/data/wetlands.pmtiles` (69 MB, lossless WebP, zoom 5–12), built once by
+`scripts/build-wetlands.sh` from Naturvårdsverket's Nationella marktäckedata 2018 (generalised
+basskikt, CC0): class 2 open wetland in teal, 121–128 forest on wetland paler. Needs GDAL and pmtiles
+(`brew install gdal pmtiles`) and the 1.4 GB NMD zip. The page reads it in byte ranges via the
+`pmtiles` protocol, so a visit only downloads the tiles in view. NMD2023 v2.x splits open wetland
+into vegetation types (for example ristuvemyr) but only covers parts of Sweden so far.
 
-The browser only talks to GBIF (hex tiles + occurrence search) and the map and satellite tiles; both send
+**Paths overlay** comes from the basemap's OpenStreetMap tiles (`transportation`: roads, forest
+tracks, footpaths; footpaths only exist in zoom-14 tiles). A sighting's popup (`src/nearby.js`) gives
+the distance to the nearest road/track/path from those tiles and, for hjortron, the distance to the
+nearest open wetland from the NMD tiles.
+
+The browser only talks to GBIF (hex tiles + occurrence search), the map and satellite tiles, and its own files; both send
 `Access-Control-Allow-Origin: *`. SMHI and MET Norway are only called from the scripts.
 
 **Stations:** `data/stations.json` lists, per county, four ranked SMHI stations for rain (parameter 5)

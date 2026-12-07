@@ -1,5 +1,6 @@
 // The zoomable map: GBIF hex bins when zoomed out, single GBIF sightings with popups when zoomed in,
 // and optional län / kommun choropleths. MapLibre is loaded on demand so the page paints first.
+import { Protocol, PMTiles } from "pmtiles";
 import { esc, fmt, dark, WAYS } from "./util.js";
 
 const SWEDEN = [[10.6, 55.2], [24.2, 69.1]];
@@ -60,8 +61,13 @@ export async function initMap(el, { onPick, status, first }) {
   map.addSource("sat", { type: "raster", tileSize: 256, maxzoom: 14,
     tiles: [`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-${SAT_YEAR}_3857/default/g/{z}/{y}/{x}.jpg`] });
   map.addLayer({ id: "sat", type: "raster", source: "sat", layout: { visibility: vis("sat") } }, "hex");
-  map.addLayer({ id: "bog", type: "fill", source: "openmaptiles", "source-layer": "landcover", minzoom: 9, filter: ["==", ["get", "class"], "wetland"],
-    layout: { visibility: vis("bog") }, paint: { "fill-color": "#2a9d8f", "fill-opacity": 0.4, "fill-outline-color": "#145c54" } }, "hex");
+  // wetlands from Naturvårdsverket's land-cover map (NMD2018, CC0), prebuilt by scripts/build-wetlands.sh
+  const protocol = new Protocol();
+  ml.addProtocol("pmtiles", protocol.tile);
+  const wetArchive = new PMTiles(new URL("data/wetlands.pmtiles", location.href).href);
+  protocol.add(wetArchive);
+  map.addSource("wet", { type: "raster", url: `pmtiles://${wetArchive.source.getKey()}`, tileSize: 256 });
+  map.addLayer({ id: "bog", type: "raster", source: "wet", layout: { visibility: vis("bog") }, paint: { "raster-opacity": 0.85 } }, "hex");
   // roads, tracks and paths drawn bold with a soft halo (a true 200 m buffer drawn as a very wide line breaks up into spikes)
   const ways = ["all", ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false], ["match", ["get", "class"], WAYS, true, false]];
   for (const [id, w, o] of [["road-halo", [11, 4, 16, 16], 0.25], ["road", [11, 1.2, 16, 3.5], 0.95]])
@@ -73,7 +79,7 @@ export async function initMap(el, { onPick, status, first }) {
   const note = (k, html) => notes.appendChild(Object.assign(document.createElement("div"), { innerHTML: html, hidden: !on[k] }));
   const keys = {
     road: note("road", '<i style="background:#c2410c"></i>Roads, forest tracks and footpaths (paths show when zoomed in)'),
-    bog: note("bog", '<i style="background:#2a9d8f"></i>Mapped wetland (OpenStreetMap; not every bog is mapped)'),
+    bog: note("bog", '<i style="background:#2a9d8f"></i>Open wetland; paler: forest on wetland (Naturvårdsverket land-cover map)'),
     sat: note("sat", SAT_CREDIT),
   };
   el.appendChild(notes);
@@ -156,8 +162,8 @@ export async function initMap(el, { onPick, status, first }) {
           <a href="https://www.gbif.org/occurrence/${r.key}" target="_blank" rel="noopener">Record on GBIF →</a></div>`).addTo(map);
         popup.on("close", () => map.getSource("unc").setData(empty));
         const near = popup.getElement().querySelector(".near"), tiles = map.getSource("openmaptiles")?.tiles?.[0], bog = st.id === "hjortron";
-        if (!tiles) near.remove();
-        else import("./nearby.js").then(m => m.nearby(tiles, at).then(n => {
+        if (!tiles && !bog) near.remove();
+        else import("./nearby.js").then(m => m.nearby(tiles, at, bog ? wetArchive : null).then(n => {
           near.innerHTML = `${esc(m.roadText(n.road))}${bog ? `<br>${esc(m.wetText(n.wetland))}` : ""}`;
         })).catch(() => near.remove());
         return;
