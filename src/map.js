@@ -8,7 +8,7 @@ const PAGE = 300;        // GBIF search page size
 // Satellite: EOxCloudless (Sentinel-2), CC BY-NC-SA 4.0 for non-commercial use; the credit must stay visible on the map
 const SAT_YEAR = 2025;
 const SAT_CREDIT = `Satellite: <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data ${SAT_YEAR})`;
-const hexUrl = key => `https://api.gbif.org/v2/map/occurrence/density/{z}/{x}/{y}.mvt?srs=EPSG:3857&taxonKey=${key}&country=SE&bin=hex&hexPerTile=64`;
+const hexUrl = (key, year) => `https://api.gbif.org/v2/map/occurrence/density/{z}/{x}/{y}.mvt?srs=EPSG:3857&taxonKey=${key}&country=SE&bin=hex&hexPerTile=64${year ? `&year=${year}` : ""}`;
 
 export async function initMap(el, { onPick, status, first }) {
   const [{ default: ml }] = await Promise.all([import("maplibre-gl"), import("maplibre-gl/dist/maplibre-gl.css")]);
@@ -36,8 +36,8 @@ export async function initMap(el, { onPick, status, first }) {
   const color = first.c;
   // hexagons: species colour, more opaque with more sightings (log scale, 1 … ~2,000)
   // swapping the whole source (not setTiles) avoids MapLibre logging aborted tile requests
-  const addHex = (key, c, visible = true) => {
-    map.addSource("hex", { type: "vector", tiles: [hexUrl(key)], maxzoom: 12 });
+  const addHex = (key, c, visible = true, year = null) => {
+    map.addSource("hex", { type: "vector", tiles: [hexUrl(key, year)], maxzoom: 12 });
     map.addLayer({ id: "hex", type: "fill", source: "hex", "source-layer": "occurrence", maxzoom: POINTS_FROM, layout: { visibility: visible ? "visible" : "none" },
       paint: { "fill-color": c, "fill-opacity": ["interpolate", ["linear"], ["ln", ["get", "total"]], 0, 0.22, 7.5, 0.92], "fill-outline-color": edge } }, below);
   };
@@ -81,7 +81,7 @@ export async function initMap(el, { onPick, status, first }) {
     paint: { "circle-color": color, "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 5, 14, 8], "circle-stroke-color": "#fff", "circle-stroke-width": 1.5 } });
 
   if (import.meta.env.DEV) window.__map = map;
-  let st = { key: first.key, layer: "pts" }, ctl = null, popup = null, fetched = "";
+  let st = { key: first.key, c: first.c, year: null, layer: "pts" }, ctl = null, popup = null, fetched = "";
 
   // ---- single sightings from the GBIF occurrence search ----
   async function loadPoints() {
@@ -90,6 +90,7 @@ export async function initMap(el, { onPick, status, first }) {
     const b = map.getBounds(), f = n => n.toFixed(4);
     const q = new URLSearchParams({ taxonKey: st.key, country: "SE", hasCoordinate: true, hasGeospatialIssue: false, limit: PAGE,
       decimalLatitude: `${f(b.getSouth())},${f(b.getNorth())}`, decimalLongitude: `${f(b.getWest())},${f(b.getEast())}` });
+    if (st.year) q.set("year", st.year);
     if (q.toString() === fetched) return;
     ctl?.abort(); ctl = new AbortController();
     status("Loading sightings…");
@@ -99,7 +100,8 @@ export async function initMap(el, { onPick, status, first }) {
       map.getSource("pts").setData({ type: "FeatureCollection", features: d.results.map(r => ({
         type: "Feature", geometry: { type: "Point", coordinates: [r.decimalLongitude, r.decimalLatitude] },
         properties: { key: r.key, date: r.eventDate ?? "", place: r.locality || r.municipality || r.county || "", kommun: r.municipality || r.gadm?.level2?.name || "", unc: r.coordinateUncertaintyInMeters ?? null, basis: r.basisOfRecord } })) });
-      status(d.count === 0 ? "No sightings in view" : d.count > d.results.length ? `Showing ${fmt(d.results.length)} of ${fmt(d.count)} sightings — zoom in for all` : `${fmt(d.count)} sighting${d.count > 1 ? "s" : ""} in view`);
+      const when = st.year ? ` from ${st.year}` : "";
+      status(d.count === 0 ? `No sightings${when} in view` : d.count > d.results.length ? `Showing ${fmt(d.results.length)} of ${fmt(d.count)} sightings${when} — zoom in for all` : `${fmt(d.count)} sighting${d.count > 1 ? "s" : ""}${when} in view`);
     } catch (e) { if (e.name !== "AbortError") status("Couldn't reach GBIF — check your connection"); }
   }
   map.on("moveend", loadPoints);
@@ -148,11 +150,22 @@ export async function initMap(el, { onPick, status, first }) {
   const data = { lan: null, kom: null };
   const pad = () => ({ top: 50, bottom: 40, left: 20, right: 64 });
 
+  const swapHex = () => { map.removeLayer("hex"); map.removeSource("hex"); addHex(st.key, st.c, st.layer === "pts", st.year); };
+
   return {
+    // year: only show sightings from that year (null = all years)
+    setYear(year) {
+      if (st.year === year) return;
+      st.year = year; fetched = "";
+      swapHex();
+      popup?.remove();
+      map.getSource("pts").setData(empty);
+      loadPoints();
+    },
     setSpecies(s) {
       if (st.key === s.key) return;
-      st.key = s.key; fetched = "";
-      map.removeLayer("hex"); map.removeSource("hex"); addHex(s.key, s.c, st.layer === "pts");
+      st.key = s.key; st.c = s.c; fetched = "";
+      swapHex();
       map.setPaintProperty("unc", "fill-color", s.c);
       map.setPaintProperty("pts", "circle-color", s.c);
       for (const k of ["lan", "kom"]) map.setPaintProperty(`${k}-fill`, "fill-color", ["interpolate", ["linear"], ["get", "t"], 0, land, 1, s.c]);

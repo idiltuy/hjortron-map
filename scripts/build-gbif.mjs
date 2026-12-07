@@ -36,5 +36,17 @@ for (const [k, kingdomKey] of [["plants", 6], ["fungi", 5]]) {
   };
 }
 
-writeJSON(`${OUT}/gbif.json`, { fetched: new Date().toISOString().slice(0, 10), species, totals });
+// The same counts for the latest season only, for the "this year" filter. Before June the
+// current year has almost nothing yet, so the latest season is last year's.
+const now = new Date(), year = now.getMonth() >= 5 ? now.getFullYear() : now.getFullYear() - 1;
+const recent = { year, species: {}, totals: {} };
+for (const s of SP) {
+  const county = await facet({ taxonKey: s.key, year }, "gadmLevel1Gid", 30);
+  recent.species[s.id] = { total: county.count, county: county.out, kommun: (await facet({ taxonKey: s.key, year }, "gadmLevel2Gid")).out };
+}
+for (const [k, kingdomKey] of [["plants", 6], ["fungi", 5]])
+  recent.totals[k] = { county: (await facet({ kingdomKey, year }, "gadmLevel1Gid", 30)).out, kommun: (await facet({ kingdomKey, year }, "gadmLevel2Gid")).out };
+console.log(`${year}: ${SP.map(s => `${s.id} ${recent.species[s.id].total}`).join(", ")}`);
+
+writeJSON(`${OUT}/gbif.json`, { fetched: now.toISOString().slice(0, 10), species, totals, recent });
 console.log("wrote gbif.json");

@@ -15,7 +15,7 @@ npm run build      # → dist/
 
 | File in `public/data/` | Made by | Source | Refreshed |
 |---|---|---|---|
-| `gbif.json` (counts per län/kommun/month, plant + fungus totals) | `npm run data:gbif` | GBIF occurrence facets | weekly (Deploy) |
+| `gbif.json` (counts per län/kommun/month, plant + fungus totals; the same for the latest season, for the year filter: the current year from June, else last year) | `npm run data:gbif` | GBIF occurrence facets | weekly (Deploy) |
 | `counties.geojson`, `kommuner.geojson` | `npm run data:bounds` | geoBoundaries ADM1 (CC BY 3.0), ADM2 (CC0) | weekly (Deploy) |
 | `backtest.json` | `npm run data:backtest` | GBIF 2026 sightings × `src/model.js` on `wx2026.json` | weekly (Deploy) |
 | `wx2026.json` (replay season, 1 Jun–31 Oct) | `npm run data:wx2026` | SMHI metobs (latest-months + corrected-archive) | once |
