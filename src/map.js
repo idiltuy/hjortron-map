@@ -5,6 +5,9 @@ import { esc, fmt, dark } from "./util.js";
 const SWEDEN = [[10.6, 55.2], [24.2, 69.1]];
 const POINTS_FROM = 9;   // zoom where hexagons give way to single sightings
 const PAGE = 300;        // GBIF search page size
+// Satellite: EOxCloudless (Sentinel-2), CC BY-NC-SA 4.0 for non-commercial use; the credit must stay visible on the map
+const SAT_YEAR = 2025;
+const SAT_CREDIT = `Satellite: <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data ${SAT_YEAR})`;
 const hexUrl = key => `https://api.gbif.org/v2/map/occurrence/density/{z}/{x}/{y}.mvt?srs=EPSG:3857&taxonKey=${key}&country=SE&bin=hex&hexPerTile=64`;
 
 export async function initMap(el, { onPick, status, first }) {
@@ -48,6 +51,29 @@ export async function initMap(el, { onPick, status, first }) {
     map.addLayer({ id: `${k}-sel`, type: "line", source: k, layout: { visibility: "none" }, filter: ["==", ["get", "name"], ""],
       paint: { "line-color": isDark ? "#e9efe9" : "#18231d", "line-width": 3 } });
   }
+  // satellite sits under the overlays and place names, above the basemap's own fills and roads
+  let sat = false;
+  try { sat = localStorage.getItem("forage-sat") === "1"; } catch (e) {}
+  map.addSource("sat", { type: "raster", tileSize: 256, maxzoom: 14,
+    tiles: [`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-${SAT_YEAR}_3857/default/g/{z}/{y}/{x}.jpg`] });
+  map.addLayer({ id: "sat", type: "raster", source: "sat", layout: { visibility: sat ? "visible" : "none" } }, "hex");
+  const credit = Object.assign(document.createElement("div"), { className: "satcredit", innerHTML: SAT_CREDIT, hidden: !sat });
+  el.appendChild(credit);
+  class SatControl {
+    onAdd() {
+      this.c = Object.assign(document.createElement("div"), { className: "maplibregl-ctrl maplibregl-ctrl-group" });
+      const b = Object.assign(document.createElement("button"), { type: "button", className: "satbtn" });
+      const paint = () => { b.textContent = sat ? "Map" : "Sat"; b.title = b.ariaLabel = sat ? "Show the plain map" : "Show satellite imagery"; b.setAttribute("aria-pressed", sat); };
+      b.onclick = () => {
+        sat = !sat; paint(); credit.hidden = !sat;
+        map.setLayoutProperty("sat", "visibility", sat ? "visible" : "none");
+        try { localStorage.setItem("forage-sat", sat ? "1" : "0"); } catch (e) {}
+      };
+      paint(); this.c.appendChild(b); return this.c;
+    }
+    onRemove() { this.c.remove(); }
+  }
+  map.addControl(new SatControl(), "bottom-right");
   map.addSource("unc", { type: "geojson", data: empty });
   map.addLayer({ id: "unc", type: "fill", source: "unc", paint: { "fill-color": color, "fill-opacity": 0.15, "fill-outline-color": color } });
   map.addSource("pts", { type: "geojson", data: empty });

@@ -21,7 +21,12 @@ npm run build      # → dist/
 | `wx2026.json` (replay season, 1 Jun–31 Oct) | `npm run data:wx2026` | SMHI metobs (latest-months + corrected-archive) | once |
 | `wx-live.json`, `wx-outlook.json` | `npm run data:weather` | SMHI metobs + MET Norway Locationforecast | daily Jun–Oct (Weather) |
 
-The browser only talks to GBIF (hex tiles + occurrence search) and the map tiles; both send
+**Satellite view:** EOxCloudless (Sentinel-2, 2025) tiles from `tiles.maps.eox.at`, licensed
+CC BY-NC-SA 4.0 for **non-commercial** use only; the credit must stay visible on the map while it's
+shown. If the site ever carries ads or paid features, it needs a commercial EOX licence or another
+imagery source (Lantmäteriet's ortofoto with a Geotorget key would also be sharper).
+
+The browser only talks to GBIF (hex tiles + occurrence search) and the map and satellite tiles; both send
 `Access-Control-Allow-Origin: *`. SMHI and MET Norway are only called from the scripts.
 
 **Stations:** `data/stations.json` lists, per county, four ranked SMHI stations for rain (parameter 5)

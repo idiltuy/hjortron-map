@@ -17,7 +17,7 @@ self.addEventListener("fetch", e => {
       const net = fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => hit);
       return hit || net;
     }));
-  } else if (/tiles\.openfreemap\.org|api\.gbif\.org/.test(u.host)) {
+  } else if (/tiles\.openfreemap\.org|tiles\.maps\.eox\.at|api\.gbif\.org/.test(u.host)) {
     e.respondWith(fetch(e.request).then(r => {
       if (r.ok) caches.open(TILE).then(c => c.put(e.request, r.clone()).then(() => trim(c)));
       return r;
