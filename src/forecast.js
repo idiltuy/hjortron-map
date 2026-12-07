@@ -99,7 +99,9 @@ export function initForecast({ counties, species, onDates }) {
   $("ftop").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; fcounty = b.dataset.n; render(); });
   new ResizeObserver(() => { const el = $("fchart"); if (el && W) drawChart(el, fcounty, fi); }).observe($("fcard"));
 
-  const opt = url => getJSON(url).catch(() => null);
+  // live files only exist June – early November (the weather Action's season)
+  const now = new Date(), inSeason = now.getMonth() >= 5 && (now.getMonth() <= 9 || (now.getMonth() === 10 && now.getDate() <= 5));
+  const opt = url => inSeason ? getJSON(url).catch(() => null) : Promise.resolve(null);
   Promise.all([getJSON("data/wx2026.json"), opt("data/wx-live.json"), opt("data/wx-outlook.json")]).then(([rep, lv, out]) => {
     const fresh = lv && lv.updated && (Date.now() - new Date(lv.updated + "T12:00:00")) < 4 * 864e5;
     setW(fresh ? lv : rep, !!fresh, out);
