@@ -26,6 +26,13 @@ CC BY-NC-SA 4.0 for **non-commercial** use only; the credit must stay visible on
 shown. If the site ever carries ads or paid features, it needs a commercial EOX licence or another
 imagery source (Lantmäteriet's ortofoto with a Geotorget key would also be sharper).
 
+**Bog and Paths overlays** come from the basemap's own OpenStreetMap vector tiles (OpenFreeMap):
+`landcover` class `wetland`, and `transportation` roads, forest tracks and footpaths (footpaths only
+exist in zoom-14 tiles). A sighting's popup reads the nine zoom-14 tiles around it
+(`src/nearby.js`) to give the distance to the nearest road/track/path and, for hjortron, to the
+nearest mapped wetland. OSM wetland mapping in Sweden is incomplete; Naturvårdsverket's
+Nationella marktäckedata (CC0, 10 m) would be the thorough upgrade.
+
 The browser only talks to GBIF (hex tiles + occurrence search) and the map and satellite tiles; both send
 `Access-Control-Allow-Origin: *`. SMHI and MET Norway are only called from the scripts.
 

@@ -78,9 +78,12 @@ a{color:inherit}button{font:inherit;color:inherit}
 .pop b{display:block;font-size:15px;margin-right:24px}.pop span{display:block;color:var(--mut)}.pop a{display:inline-flex;min-height:36px;align-items:center;font-weight:600}
 .maplibregl-ctrl-group button{width:44px!important;height:44px!important}
 .maplibregl-ctrl-bottom-right{margin-bottom:4px}
-.satbtn{font:700 13px "Instrument Sans",system-ui,sans-serif!important;color:#18231d!important}
-.satcredit{position:absolute;left:52px;right:64px;bottom:10px;font-size:11px;line-height:1.35;color:#fff;text-shadow:0 1px 2px #000,0 0 6px #000;pointer-events:none}
-.satcredit a{pointer-events:auto;color:#fff}
+.tbtn{font:700 13px "Instrument Sans",system-ui,sans-serif!important;color:#18231d!important}
+.tbtn[aria-pressed=true]{background:#173a2b!important;color:#fff!important}
+.mapnotes{position:absolute;left:52px;right:64px;bottom:10px;display:flex;flex-direction:column;gap:3px;font-size:11px;line-height:1.35;color:#fff;text-shadow:0 1px 2px #000,0 0 6px #000;pointer-events:none}
+.mapnotes a{pointer-events:auto;color:#fff}
+.mapnotes i{display:inline-block;width:14px;height:9px;border-radius:2px;margin-right:5px;vertical-align:baseline;box-shadow:0 0 0 1px #fff8}
+.pop .near{color:var(--ink);font-weight:600;margin-top:2px}
 
 .fc{background:var(--band);color:#eef4ef}
 .fc h2{font-size:clamp(26px,3.4vw,40px);color:#fff}

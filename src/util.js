@@ -7,3 +7,5 @@ export const dark = () => {
   const t = document.documentElement.dataset.theme;
   return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
 };
+// OpenMapTiles transportation classes that count as a road, track or path (map band + popup distance)
+export const WAYS = ["motorway", "trunk", "primary", "secondary", "tertiary", "minor", "service", "busway", "track", "path"];

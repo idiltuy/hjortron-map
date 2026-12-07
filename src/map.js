@@ -1,6 +1,6 @@
 // The zoomable map: GBIF hex bins when zoomed out, single GBIF sightings with popups when zoomed in,
 // and optional län / kommun choropleths. MapLibre is loaded on demand so the page paints first.
-import { esc, fmt, dark } from "./util.js";
+import { esc, fmt, dark, WAYS } from "./util.js";
 
 const SWEDEN = [[10.6, 55.2], [24.2, 69.1]];
 const POINTS_FROM = 9;   // zoom where hexagons give way to single sightings
@@ -51,29 +51,51 @@ export async function initMap(el, { onPick, status, first }) {
     map.addLayer({ id: `${k}-sel`, type: "line", source: k, layout: { visibility: "none" }, filter: ["==", ["get", "name"], ""],
       paint: { "line-color": isDark ? "#e9efe9" : "#18231d", "line-width": 3 } });
   }
-  // satellite sits under the overlays and place names, above the basemap's own fills and roads
-  let sat = false;
-  try { sat = localStorage.getItem("forage-sat") === "1"; } catch (e) {}
+  // Optional overlays, each with a toggle button: satellite imagery, mapped wetlands (where
+  // cloudberries grow) and roads, tracks and footpaths highlighted (spots near them get picked
+  // first). They sit under the sightings and place names.
+  const saved = k => { try { return localStorage.getItem(`forage-${k}`) === "1"; } catch (e) { return false; } };
+  const on = { sat: saved("sat"), bog: saved("bog"), road: saved("road") };
+  const vis = k => on[k] ? "visible" : "none";
   map.addSource("sat", { type: "raster", tileSize: 256, maxzoom: 14,
     tiles: [`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-${SAT_YEAR}_3857/default/g/{z}/{y}/{x}.jpg`] });
-  map.addLayer({ id: "sat", type: "raster", source: "sat", layout: { visibility: sat ? "visible" : "none" } }, "hex");
-  const credit = Object.assign(document.createElement("div"), { className: "satcredit", innerHTML: SAT_CREDIT, hidden: !sat });
-  el.appendChild(credit);
-  class SatControl {
+  map.addLayer({ id: "sat", type: "raster", source: "sat", layout: { visibility: vis("sat") } }, "hex");
+  map.addLayer({ id: "bog", type: "fill", source: "openmaptiles", "source-layer": "landcover", minzoom: 9, filter: ["==", ["get", "class"], "wetland"],
+    layout: { visibility: vis("bog") }, paint: { "fill-color": "#2a9d8f", "fill-opacity": 0.4, "fill-outline-color": "#145c54" } }, "hex");
+  // roads, tracks and paths drawn bold with a soft halo (a true 200 m buffer drawn as a very wide line breaks up into spikes)
+  const ways = ["all", ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false], ["match", ["get", "class"], WAYS, true, false]];
+  for (const [id, w, o] of [["road-halo", [11, 4, 16, 16], 0.25], ["road", [11, 1.2, 16, 3.5], 0.95]])
+    map.addLayer({ id, type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 11, filter: ways,
+      layout: { visibility: vis("road"), "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": "#c2410c", "line-opacity": o, "line-width": ["interpolate", ["linear"], ["zoom"], ...w] } }, "hex");
+  const LAYERS = { sat: ["sat"], bog: ["bog"], road: ["road-halo", "road"] };
+  const notes = Object.assign(document.createElement("div"), { className: "mapnotes" });
+  const note = (k, html) => notes.appendChild(Object.assign(document.createElement("div"), { innerHTML: html, hidden: !on[k] }));
+  const keys = {
+    road: note("road", '<i style="background:#c2410c"></i>Roads, forest tracks and footpaths (paths show when zoomed in)'),
+    bog: note("bog", '<i style="background:#2a9d8f"></i>Mapped wetland (OpenStreetMap; not every bog is mapped)'),
+    sat: note("sat", SAT_CREDIT),
+  };
+  el.appendChild(notes);
+  const LABEL = { sat: ["Sat", "satellite imagery"], bog: ["Bog", "mapped wetlands"], road: ["Paths", "roads, tracks and footpaths"] };
+  class Toggles {
     onAdd() {
       this.c = Object.assign(document.createElement("div"), { className: "maplibregl-ctrl maplibregl-ctrl-group" });
-      const b = Object.assign(document.createElement("button"), { type: "button", className: "satbtn" });
-      const paint = () => { b.textContent = sat ? "Map" : "Sat"; b.title = b.ariaLabel = sat ? "Show the plain map" : "Show satellite imagery"; b.setAttribute("aria-pressed", sat); };
-      b.onclick = () => {
-        sat = !sat; paint(); credit.hidden = !sat;
-        map.setLayoutProperty("sat", "visibility", sat ? "visible" : "none");
-        try { localStorage.setItem("forage-sat", sat ? "1" : "0"); } catch (e) {}
-      };
-      paint(); this.c.appendChild(b); return this.c;
+      for (const k of Object.keys(LABEL)) {
+        const b = Object.assign(document.createElement("button"), { type: "button", className: `tbtn ${k}btn`, textContent: LABEL[k][0] });
+        const paint = () => { b.title = b.ariaLabel = `${on[k] ? "Hide" : "Show"} ${LABEL[k][1]}`; b.setAttribute("aria-pressed", on[k]); };
+        b.onclick = () => {
+          on[k] = !on[k]; paint(); keys[k].hidden = !on[k];
+          for (const id of LAYERS[k]) map.setLayoutProperty(id, "visibility", vis(k));
+          try { localStorage.setItem(`forage-${k}`, on[k] ? "1" : "0"); } catch (e) {}
+        };
+        paint(); this.c.appendChild(b);
+      }
+      return this.c;
     }
     onRemove() { this.c.remove(); }
   }
-  map.addControl(new SatControl(), "bottom-right");
+  map.addControl(new Toggles(), "bottom-right");
   map.addSource("unc", { type: "geojson", data: empty });
   map.addLayer({ id: "unc", type: "fill", source: "unc", paint: { "fill-color": color, "fill-opacity": 0.15, "fill-outline-color": color } });
   map.addSource("pts", { type: "geojson", data: empty });
@@ -81,7 +103,7 @@ export async function initMap(el, { onPick, status, first }) {
     paint: { "circle-color": color, "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 5, 14, 8], "circle-stroke-color": "#fff", "circle-stroke-width": 1.5 } });
 
   if (import.meta.env.DEV) window.__map = map;
-  let st = { key: first.key, c: first.c, year: null, layer: "pts" }, ctl = null, popup = null, fetched = "";
+  let st = { key: first.key, id: first.id, c: first.c, year: null, layer: "pts" }, ctl = null, popup = null, fetched = "";
 
   // ---- single sightings from the GBIF occurrence search ----
   async function loadPoints() {
@@ -130,8 +152,14 @@ export async function initMap(el, { onPick, status, first }) {
           <b>${esc(dateText(r.date))}</b>
           <span>${esc(r.place || "No place name given")}${r.kommun && r.kommun !== r.place ? `, ${esc(r.kommun)}` : ""}</span>
           <span>${r.unc ? `Accurate to about ${fmt(Math.round(r.unc))} m (shaded circle)` : "Accuracy not given"}</span>
+          <span class="near">Checking nearby roads${st.id === "hjortron" ? " and wetlands" : ""}…</span>
           <a href="https://www.gbif.org/occurrence/${r.key}" target="_blank" rel="noopener">Record on GBIF →</a></div>`).addTo(map);
         popup.on("close", () => map.getSource("unc").setData(empty));
+        const near = popup.getElement().querySelector(".near"), tiles = map.getSource("openmaptiles")?.tiles?.[0], bog = st.id === "hjortron";
+        if (!tiles) near.remove();
+        else import("./nearby.js").then(m => m.nearby(tiles, at).then(n => {
+          near.innerHTML = `${esc(m.roadText(n.road))}${bog ? `<br>${esc(m.wetText(n.wetland))}` : ""}`;
+        })).catch(() => near.remove());
         return;
       }
       const hx = map.queryRenderedFeatures(p, { layers: ["hex"] })[0];
@@ -164,7 +192,7 @@ export async function initMap(el, { onPick, status, first }) {
     },
     setSpecies(s) {
       if (st.key === s.key) return;
-      st.key = s.key; st.c = s.c; fetched = "";
+      st.key = s.key; st.id = s.id; st.c = s.c; fetched = "";
       swapHex();
       map.setPaintProperty("unc", "fill-color", s.c);
       map.setPaintProperty("pts", "circle-color", s.c);
